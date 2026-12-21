@@ -207,7 +207,7 @@
     fn: (schedule) => {
       const m = ym(new Date());
       const act = schedule.filter(x => String(x.start) <= m && String(x.end) >= m);
-      const by = { loans: 'הלוואות', insurance: 'ביטוח' }, out = {};
+      const by = { loans: 'הלוואות', insurance: 'ביטוח', bills: 'חשבונות ומנויים' }, out = {};
       act.forEach(x => { const k = by[x.group] || x.group; out[k] = (out[k] || 0) + (+x.monthly || 0); });
       return Object.entries(out).map(([category, monthly]) => ({ category, monthly: Math.round(monthly) }));
     } });

@@ -76,7 +76,7 @@
     });
   });
 
-  // העברות גדולות שעוד צריך לסווג
+  // העברות חד-פעמיות גדולות
   dash.draw('outbig', el => {
     const s = dash.data('outflow'); el.replaceChildren(); if (fail(el, s)) return;
     sorted(s).filter(r => num(r.bigtx) > 0).forEach(r => {

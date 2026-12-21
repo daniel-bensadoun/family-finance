@@ -554,10 +554,11 @@
     for (let i = 0; i < 80; i++) { const r = (lo + hi) / 2, m = r / 12, b = P * Math.pow(1 + m, n) - pay * (Math.pow(1 + m, n) - 1) / m; if (b > 0) hi = r; else lo = r; }
     return (lo + hi) / 2 * 100;
   }
-  function annuity(bal, pay, rate, start, end) {
+  const INFL = 2; // הנחת אינפלציה שנתית למסלולים צמודי מדד
+  function annuity(bal, pay, rate, start, end, cpi) {
     const out = new Map(); let b = +bal, m = start; const n = diffM(start, end);
-    const r = (rate != null ? rate : implied(b, pay, Math.max(1, n))) / 100 / 12;
-    for (let i = 0; i <= n && b > 0.5; i++) { out.set(m, b); b = b * (1 + r) - pay; m = addM(m, 1); }
+    const r = (rate != null ? rate : implied(b, pay, Math.max(1, n))) / 100 / 12, g = cpi ? INFL / 100 / 12 : 0;
+    for (let i = 0; i <= n && b > 0.5; i++) { out.set(m, b * Math.pow(1 + g, i)); b = b * (1 + r) - pay; m = addM(m, 1); }
     return out;
   }
   function model() {
@@ -567,7 +568,7 @@
     const start = loans.map(l => ym(l.asof)).sort().pop() || '2026-12';
     const tracks = (T.status === 'ok' ? T.data.filter(t => +t.balance > 0) : []).map(t => {
       const given = t.rate != null && t.rate !== '' ? +String(t.rate).replace('%', '') : null;
-      return Object.assign({}, t, { r: given != null ? given : implied(+t.balance, +t.monthly, Math.max(1, diffM(start, ym(t.end)))), est: given == null });
+      return Object.assign({}, t, { r: given != null ? given : implied(+t.balance, +t.monthly, Math.max(1, diffM(start, ym(t.end)))), est: given == null, cpi: /מדד/.test(t.linkage || '') });
     });
     const series = []; let estMortgage = null;
     loans.forEach(l => {
@@ -575,7 +576,7 @@
       if (/משכנתא/.test(l.name) && tracks.length) end = tracks.map(t => ym(t.end)).sort().pop() || end;
       if (l.kind === 'balloon') { pts = new Map(); for (let m = start; m <= end; m = addM(m, 1)) pts.set(m, m < end ? +l.balance : 0); }
       else if (/משכנתא/.test(l.name) && tracks.length) {
-        pts = new Map(); tracks.forEach(t => annuity(t.balance, +t.monthly, t.r, start, ym(t.end) || end).forEach((v, m) => pts.set(m, (pts.get(m) || 0) + v)));
+        pts = new Map(); tracks.forEach(t => annuity(t.balance, +t.monthly, t.r, start, ym(t.end) || end, t.cpi).forEach((v, m) => pts.set(m, (pts.get(m) || 0) + v)));
       } else {
         const rate = l.rate_num != null && l.rate_num !== '' ? +l.rate_num : null;
         if (rate == null) estMortgage = implied(+l.balance, +l.monthly, Math.max(1, diffM(start, end)));
@@ -630,9 +631,10 @@
   dash.draw('ln_note', box => {
     const x = model(); if (!x) { box.textContent = ''; return; }
     const parts = [];
+    if (x.tracks.some(t => t.cpi)) parts.push('מסלולי המשכנתא צמודים למדד: בחישוב הנחתי אינפלציה של ' + INFL + '% בשנה, ולכן היתרה בשקלים יורדת לאט יותר מהקרן, וגם ההחזר החודשי עולה עם המדד.');
     if (x.tracks.some(t => t.est)) parts.push('הריבית של תיקי המשכנתא עוד לא ידועה, ולכן היא משוערת לפי היתרה, ההחזר החודשי ותאריך הסיום. במסלול צמוד מדד הריבית האמיתית נמוכה מזו, והיתרה גדלה עם המדד. כשהמסלולים המדויקים מלאומי ייכנסו לגיליון, החישוב יתעדכן.');
     if (!x.tracks.length && x.estMortgage != null) parts.push('המשכנתא מחושבת כרגע כהלוואה אחת בריבית ממוצעת משוערת של כ-' + x.estMortgage.toFixed(1) + '%, לפי היתרה והתשלום. כשמסלולי המשכנתא מלאומי ייכנסו לגיליון, החישוב יהיה לפי כל מסלול.');
-    parts.push('לא כולל הצמדה למדד ושינויי ריבית עתידיים. משכנתא של אמא לא כלולה.');
+    parts.push((x.tracks.some(t => t.cpi) ? 'לא כולל שינויי ריבית עתידיים.' : 'לא כולל הצמדה למדד ושינויי ריבית עתידיים.') + ' משכנתא של אמא לא כלולה.');
     const b = x.series.find(s => s.l.kind === 'balloon'); if (b) parts.push(b.name + ': הלוואת בלון, כל חודש משלמים רק ריבית והקרן (' + nf(b.l.balance) + ' ₪) נפרעת בבת אחת ב-' + mlabel(ym(b.l.end)) + '.');
     box.textContent = parts.join(' ');
   });
@@ -644,7 +646,7 @@
       if (/משכנתא/.test(l.name)) {
         if (x.tracks.length) {
           box.append(el('div', 'rt-h', l.name));
-          x.tracks.forEach(t => row(t.name, 'יתרה ' + nf(t.balance) + ' ₪' + (t.monthly ? ' · ' + nf(t.monthly) + ' ₪ בחודש' : '') + (t.end ? ' · עד ' + mlabel(ym(t.end)) : ''), t.r.toFixed(t.est ? 1 : 2) + '%', t.est ? 'משוער לפי היתרה וההחזר' : [t.rate_type, t.linkage].filter(Boolean).join(' · ')));
+          x.tracks.forEach(t => row(t.name, 'יתרה ' + nf(t.balance) + ' ₪' + (t.monthly ? ' · ' + nf(t.monthly) + ' ₪ בחודש' : '') + (t.end ? ' · עד ' + mlabel(ym(t.end)) : ''), t.r.toFixed(t.est ? 1 : 2) + '%', t.est ? 'משוער לפי היתרה וההחזר' : [t.rate_type, t.linkage, t.next_change ? 'שינוי ריבית הבא ' + mlabel(ym(t.next_change)) : ''].filter(Boolean).join(' · ')));
         } else row(l.name, sub, (x.estMortgage || 0).toFixed(1) + '%', 'ממוצע משוער · המסלולים יתעדכנו מלאומי');
       } else row(l.name, sub, l.rate_num != null && l.rate_num !== '' ? pct(l.rate_num) : (l.rate || '—'), [String(l.rate || '').replace(/^[\d.]+%\s*/, ''), l.linkage, l.kind === 'balloon' ? 'בלון' : ''].filter(Boolean).join(' · '));
     });
@@ -686,7 +688,7 @@
     m.series.forEach(s => {
       const l = s.l, b = +l.balance, pay = +l.monthly || 0; now += b;
       if (l.kind === 'balloon') { before += b; return; }
-      if (/משכנתא/.test(l.name) && m.tracks.length) { m.tracks.forEach(t => { before += (+t.balance + (+t.monthly || 0)) / (1 + t.r / 1200); }); now += m.tracks.reduce((a, t) => a + +t.balance, 0) - b; return; }
+      if (/משכנתא/.test(l.name) && m.tracks.length) { m.tracks.forEach(t => { before += (+t.balance / (t.cpi ? 1 + 0.02 / 12 : 1) + (+t.monthly || 0)) / (1 + t.r / 1200); }); now += m.tracks.reduce((a, t) => a + +t.balance, 0) - b; return; }
       const r = (l.rate_num != null && l.rate_num !== '' ? +l.rate_num : (m.estMortgage || 0)) / 100 / 12;
       before += (b + pay) / (1 + r);
     });

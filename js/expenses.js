@@ -34,7 +34,10 @@
     const W = el.clientWidth || 320, H = 280, top = 26, bot = 30, side = 6;
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'כל ההוצאות לפי חודש');
     const x = d3.scaleBand().domain(data.map(d => d.month)).range([side, W - side]).paddingInner(0.28).paddingOuter(0.1);
-    const y = d3.scaleLinear().domain([0, (d3.max(data, total) || 1) * 1.12]).range([H - bot, top]);
+    const inc = dash.data('income'); const ir = inc.status === 'ok' ? inc.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month))).slice(-3) : [];
+    const regInc = ir.length ? ir.reduce((a, r) => a + num(r.salary) + num(r.child), 0) / ir.length : 0;
+    const isFc = d => d.forecast === true || d.forecast === 'TRUE';
+    const y = d3.scaleLinear().domain([0, Math.max(d3.max(data, total) || 1, regInc) * 1.12]).range([H - bot, top]);
     const bw = x.bandwidth();
     const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
     y.ticks(4).slice(1).forEach(t => svg.append('line').attr('x1', side).attr('x2', W - side).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)'));
@@ -42,9 +45,13 @@
       let acc = 0;
       KEYS.forEach((k, j) => {
         const v = num(d[k]); if (v <= 0) return;
-        svg.append('rect').attr('x', x(d.month)).attr('width', bw).attr('y', y(acc + v)).attr('height', Math.max(0, y(acc) - y(acc + v))).style('fill', css(COLS[j]));
+        svg.append('rect').attr('x', x(d.month)).attr('width', bw).attr('y', y(acc + v)).attr('height', Math.max(0, y(acc) - y(acc + v))).style('fill', css(COLS[j])).style('opacity', isFc(d) ? 0.5 : 1);
         acc += v;
       });
+      if (isFc(d)) {
+        svg.append('rect').attr('x', x(d.month) + .5).attr('width', bw - 1).attr('y', y(acc)).attr('height', Math.max(0, y(0) - y(acc))).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-dasharray', '3 3').style('opacity', .6);
+        svg.append('text').attr('class', 'fc').attr('x', i === data.length - 1 ? x(d.month) + bw : x(d.month) + bw / 2).attr('y', y(acc) - 20).attr('text-anchor', i === data.length - 1 ? 'end' : 'middle').text('לא סופי');
+      }
       if (bw >= 30 || i === 0 || i === data.length - 1)
         svg.append('text').attr('class', 'tot').attr('x', x(d.month) + bw / 2).attr('y', y(acc) - 6).attr('text-anchor', 'middle').text(bw >= 34 ? fmNum(acc) : fmShort(acc));
       if (bw >= 26 || i % 2 === 0) svg.append('text').attr('x', x(d.month) + bw / 2).attr('y', H - bot + 16).attr('text-anchor', 'middle').text(mlong(d.month));
@@ -61,6 +68,12 @@
         .on('pointerleave', () => tip.hidden = true);
     });
     svg.append('line').attr('x1', side).attr('x2', W - side).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    if (regInc) {
+      svg.append('line').attr('class', 'incline').attr('x1', side).attr('x2', W - side).attr('y1', y(regInc)).attr('y2', y(regInc));
+      const lab = svg.append('g').attr('class', 'inclab');
+      const t = lab.append('text').attr('x', side + 6).attr('y', y(regInc) - 6).text('הכנסה קבועה ' + fmNum(regInc) + ' ₪');
+      const bb = t.node().getBBox(); lab.insert('rect', 'text').attr('x', bb.x - 4).attr('y', bb.y - 2).attr('width', bb.width + 8).attr('height', bb.height + 4).attr('rx', 4);
+    }
     el.append(tip);
   });
 

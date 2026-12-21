@@ -14,8 +14,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=16">
-<link rel="stylesheet" href="css/theme.css?v=16">
+<link rel="stylesheet" href="css/dashboard.css?v=17">
+<link rel="stylesheet" href="css/theme.css?v=17">
 </head>
 <body>
 <main id="gate">
@@ -95,6 +95,23 @@
   </section>
 
   <section id="spending" data-tabpanel hidden>
+    <div class="card" id="c-outflow" data-embeddable>
+      <div class="kh"><span class="ic c-spend"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M3 21h18"/></svg></span><div><div class="ttl">כל ההוצאות לפי חודש</div><div class="kl">כרטיסים + כל מה שיורד מהעו״ש · ממוצע (12/2025–11/2026): <b><span data-draw="o_avg" class="dash-skeleton">—</span> ₪</b> בחודש</div></div></div>
+      <div class="legend" data-draw="outlegend"></div>
+      <div class="chart" data-source="outflow" data-draw="outchart" style="min-height:280px"></div>
+      <div class="note">כרטיסי אשראי לפי חודש ההוצאה (החיוב יורד ב-10 בחודש שאחרי). כל השאר לפי היום שירד מהחשבון. לא כולל: חיובי הכרטיסים עצמם (כבר בפנים), הפקדות לחיסכון ולפנסיה, וקניית ני״ע.</div>
+    </div>
+    <div class="cols" style="margin-top:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)">
+      <div class="card" id="c-outparts" data-embeddable>
+        <div class="ttl" style="margin-bottom:var(--cds-gap-sm)">ממוצע חודשי לפי סוג</div>
+        <ul class="mlist" data-source="outflow" data-draw="outparts"></ul>
+      </div>
+      <div class="card" id="c-outbig" data-embeddable>
+        <div class="ttl" style="margin-bottom:var(--cds-gap-sm)">העברות גדולות מהחשבון – לסווג</div>
+        <div class="kl">סה״כ <b><span data-draw="o_big">—</span> ₪</b> ב-12 החודשים. לא בגרף, כי לא ברור אם זו הוצאה או העברה לחיסכון.</div>
+        <ul class="mlist" data-source="outflow" data-draw="outbig"></ul>
+      </div>
+    </div>
     <div class="card" id="c-spendmonths" data-embeddable>
       <div class="kh"><span class="ic c-spend"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><div class="ttl">הוצאות בכרטיסי מקס לפי חודש</div><div class="kl">13 חודשים · שני הכרטיסים</div></div></div>
       <div class="legend"><span><i class="sw" style="background:var(--spend)"></i>כרטיס 9726 (דניאל)</span><span><i class="sw" style="background:var(--life)"></i>כרטיס 7446 (ג׳והנה)</span></div>
@@ -225,14 +242,15 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/update.js?v=16"></script>
-<script src="js/config.js?v=16"></script>
-<script src="js/dash.js?v=16"></script>
-<script src="js/tabs.js?v=16"></script>
-<script src="js/dashboard.js?v=16"></script>
-<script src="js/income.js?v=16"></script>
-<script src="js/ui.js?v=16"></script>
-<script src="js/auth.js?v=16"></script>
+<script src="js/update.js?v=17"></script>
+<script src="js/config.js?v=17"></script>
+<script src="js/dash.js?v=17"></script>
+<script src="js/tabs.js?v=17"></script>
+<script src="js/dashboard.js?v=17"></script>
+<script src="js/income.js?v=17"></script>
+<script src="js/expenses.js?v=17"></script>
+<script src="js/ui.js?v=17"></script>
+<script src="js/auth.js?v=17"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

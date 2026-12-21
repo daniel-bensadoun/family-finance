@@ -439,3 +439,31 @@ body.sheet-open{overflow:hidden}
 .fm .odmini summary:focus-visible{outline:2px solid var(--money);outline-offset:2px;border-radius:8px}
 .fm .od-body{padding:0 0 16px;border-top:1px solid var(--line)}
 .fm .od-body>.kl{margin-top:12px}
+
+/* ===== סקירה: תקציב חודשי ===== */
+.fm .budget .bg-ledger{margin-top:14px;display:grid}
+.fm .bg-line{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.fm .bg-line:first-child{border-top:0}
+.fm .bg-sign{font-weight:600;font-size:18px;color:var(--muted);text-align:center}
+.fm .bg-t{display:flex;flex-direction:column;min-width:0}
+.fm .bg-label{font-size:15.5px;font-weight:500}
+.fm .bg-t small{font-size:12.5px;color:var(--muted)}
+.fm .bg-val{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fm .bg-line.left{border-top:2px solid var(--ink)}
+.fm .bg-line.left .bg-label{font-weight:600}
+.fm .bg-line.left .bg-val{font-size:24px;color:var(--money)}
+.fm .bg-actual{margin-top:14px;padding:14px;border-radius:12px;background:var(--paper)}
+.fm .bg-ah{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+.fm .bg-ah b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fm .bg-bar{position:relative;height:12px;border-radius:999px;background:var(--line);margin:12px 0 8px}
+.fm .bg-bar i{display:block;height:100%;border-radius:999px;background:var(--money)}
+.fm .bg-bar i.over{background:var(--bad)}
+.fm .bg-bar u{position:absolute;top:-5px;bottom:-5px;width:3px;margin-inline-start:-1.5px;background:var(--ink);border-radius:2px}
+.fm .bg-leg{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fm .bg-result{margin-top:12px;padding:12px 14px;border-radius:12px;display:grid;gap:4px;line-height:1.5}
+.fm .bg-result b{font-size:17px}
+.fm .bg-result span{font-size:13.5px}
+.fm .bg-result.neg{background:var(--bad-soft);color:var(--bad)}
+.fm .bg-result.pos{background:var(--money-soft);color:var(--money)}
+.fm #c-budget{margin-bottom:var(--cds-gap-md)}
+@media (min-width:1200px){ .fm #overview>#c-budget{margin-bottom:0} }

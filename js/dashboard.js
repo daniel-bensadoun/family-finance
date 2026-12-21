@@ -171,14 +171,14 @@ function stackedMonths(el,data,keys,colors,names,opts){
   el.append(tip);
 }
 function stepChart(el,data,opts){
-  el.replaceChildren(); const W=el.clientWidth||320, H=opts.H||260, top=64, bot=34, side=8;
+  el.replaceChildren(); const W=el.clientWidth||320, compact=W<560, H=compact?230:(opts.H||260), top=compact?30:64, bot=34, side=8;
   const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label',opts.aria);
-  const n=data.length, x=d3.scaleLinear().domain([0,n]).range([side+40,W-side]);
+  const n=data.length, x=d3.scaleLinear().domain([0,n]).range([compact?side:side+40,W-side]);
   const lo=d3.min(data,d=>d.total), hi=d3.max(data,d=>d.total), pad=Math.max(300,(hi-lo)*0.6);
   const y=d3.scaleLinear().domain([Math.max(0,lo-pad*1.4),hi+pad*0.5]).range([H-bot,top]);
   const mi=data.findIndex(d=>d.month===opts.mark), fi=data.findIndex(d=>d.forecast), good=css('--color-ok')||css('--mortgage'), base=css('--mortgage');
   y.ticks(4).forEach(t=>{svg.append('line').attr('x1',side).attr('x2',W-side).attr('y1',y(t)).attr('y2',y(t)).style('stroke','var(--cds-chart-grid)');
-    svg.append('text').attr('x',side).attr('y',y(t)-4).text(fmNum(t));});
+    if(!compact)svg.append('text').attr('x',side).attr('y',y(t)-4).text(fmNum(t));});
   if(fi>0)svg.append('rect').attr('x',x(fi)).attr('y',top-14).attr('width',x(n)-x(fi)).attr('height',H-bot-top+14).style('fill','var(--cds-chart-grid)').style('opacity',0.4).attr('rx',8);
   if(fi>0)svg.append('text').attr('x',(x(fi)+x(n))/2).attr('y',top-2).attr('text-anchor','middle').text('תחזית');
   const pts=[]; data.forEach((d,i)=>{pts.push([x(i),y(d.total)],[x(i+1),y(d.total)]);});
@@ -192,8 +192,9 @@ function stepChart(el,data,opts){
   data.forEach((d,i)=>{const prev=data[i-1]; if(i===0||prev.total!==d.total){
       const cx=(x(i)+x(Math.min(n,i+ (data.slice(i).findIndex((e,k)=>k>0&&e.total!==d.total)>0?data.slice(i).findIndex((e,k)=>k>0&&e.total!==d.total):n-i))))/2;
       const down=prev&&d.total<prev.total;
-      svg.append('text').attr('class','tot').attr('x',cx).attr('y',y(d.total)-10).attr('text-anchor','middle').style('font-size','14px').text(fmNum(d.total)+' ₪');
-      if(prev){const yy=y(Math.max(d.total,prev.total));
+      const segW=2*Math.abs(cx-x(i));
+      if(!compact||segW>=70)svg.append('text').attr('class','tot').attr('x',Math.max(side+30,Math.min(W-side-30,cx))).attr('y',y(d.total)-10).attr('text-anchor','middle').style('font-size',compact?'13px':'14px').text(fmNum(d.total)+' ₪');
+      if(prev&&!compact){const yy=y(Math.max(d.total,prev.total));
         svg.append('text').attr('x',x(i)).attr('y',yy-44).attr('text-anchor','middle').style('fill',down?good:css('--health')).style('font-weight','600').text((down?'▼ ':'▲ ')+fmNum(Math.abs(d.total-prev.total))+' ₪');
         const why=(d.why||[]).map(w=>w.short).join(' + ');
         if(why)svg.append('text').attr('x',x(i)).attr('y',yy-28).attr('text-anchor','middle').attr('direction','rtl').style('fill',down?good:css('--health')).text(why);}

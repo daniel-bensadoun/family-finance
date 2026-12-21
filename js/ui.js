@@ -285,3 +285,88 @@
     });
   });
 })();
+
+// ===== הוצאות: כל קטגוריה מול החודש הקודם, ולחיצה לפירוט לפי בית עסק =====
+(function () {
+  const CAT = {
+    'מזון וצריכה': ['מזון וסופר', 'food', 'home'], 'טיסות ותיירות': ['טיסות ונופש', 'plane', 'car'],
+    'אופנה': ['אופנה', 'shirt', 'spend'], 'ביטוח': ['ביטוחים', 'doc', 'health'],
+    'עיצוב הבית': ['בית וריהוט', 'home', 'home'], 'עירייה וממשלה': ['רשויות ומוסדות', 'bank', 'doc'],
+    'העברת כספים': ['העברות BIT', 'swap', 'savings'], 'מסעדות, קפה וברים': ['מסעדות ואוכל בחוץ', 'food', 'spend'],
+    'דלק, חשמל וגז': ['חשמל, גז ודלק', 'bolt', 'loan'], 'שירותי תקשורת': ['תקשורת', 'phone', 'car'],
+    'תחבורה ורכבים': ['תחבורה ורכב', 'car', 'car'], 'פנאי, בידור וספורט': ['פנאי, חוגים ובידור', 'gift', 'life'],
+    'קוסמטיקה וטיפוח': ['טיפוח', 'spend', 'spend'], 'רפואה ובתי מרקחת': ['פארם ורפואה', 'health', 'health'],
+    'חשמל ומחשבים': ['מחשבים ומנויים', 'phone', 'life'], 'ספרים ודפוס': ['ספרים ומתנות', 'doc', 'doc'],
+    'שונות': ['שונות (לפי מקס)', 'doc', 'doc'], 'חיות מחמד': ['חיות מחמד', 'home', 'home'], 'מוצרי m_a_x': ['עמלות מקס', 'doc', 'doc']
+  };
+  const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const mname = m => { const [y, mm] = m.split('-'); return MONTHS[+mm - 1] + ' ' + y; };
+  const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const open = new Set();
+  function months(rows) { return Object.keys(rows[0] || {}).filter(k => /^m\d{4}-\d{2}$/.test(k)).sort(); }
+  function trend(cur, prev, cls) {
+    const d = cur - prev, t = el('span', 'sx-trend ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat') + (cls ? ' ' + cls : ''));
+    const pct = prev > 0 ? Math.round(d / prev * 100) : null;
+    t.append(el('i', null, d > 0 ? '▲' : d < 0 ? '▼' : '•'), el('b', null, d === 0 ? 'ללא שינוי' : (d > 0 ? '+' : '−') + nf(d) + ' ₪'),
+      el('small', null, d === 0 ? '' : pct == null ? 'חדש החודש' : (pct === 0 ? '' : d > 0 ? '+' : '−') + Math.abs(pct) + '%'));
+    t.title = d > 0 ? 'יותר מהחודש הקודם' : d < 0 ? 'פחות מהחודש הקודם' : 'כמו בחודש הקודם';
+    return t;
+  }
+  function spark(vals, ms) {
+    const W = 260, H = 44, n = vals.length, max = Math.max(1, ...vals), bw = W / n;
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H + 14}`); svg.setAttribute('class', 'sx-spark'); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'חיובים בקטגוריה ב-13 החודשים האחרונים');
+    vals.forEach((v, i) => {
+      const h = Math.max(1, Math.max(0, v) / max * H), r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', i * bw + 2); r.setAttribute('width', bw - 4); r.setAttribute('y', H - h); r.setAttribute('height', h); r.setAttribute('rx', 2);
+      r.setAttribute('class', i === n - 1 ? 'cur' : i === n - 2 ? 'prev' : '');
+      const tt = document.createElementNS(ns, 'title'); tt.textContent = mname(ms[i].slice(1)) + ': ' + nf(v) + ' ₪'; r.append(tt); svg.append(r);
+      if (i === 0 || i === n - 1) { const tx = document.createElementNS(ns, 'text'); tx.setAttribute('x', i === 0 ? 2 : W - 2); tx.setAttribute('y', H + 12); tx.setAttribute('text-anchor', i === 0 ? 'start' : 'end'); tx.textContent = ms[i].slice(6) + '/' + ms[i].slice(3, 5); svg.append(tx); }
+    });
+    return svg;
+  }
+  dash.draw('spendtrend_asof', e => {
+    const s = dash.data('spendtx'); if (s.status !== 'ok' || !s.data.length) { e.textContent = ''; return; }
+    const ms = months(s.data); const c = ms[ms.length - 1].slice(1), p = ms[ms.length - 2].slice(1);
+    e.textContent = 'חיוב ' + mname(c) + ' לעומת ' + mname(p) + '. לחיצה על קטגוריה מציגה את בתי העסק שבה.';
+  });
+  dash.draw('spendtrend', box => {
+    box.replaceChildren();
+    const s = dash.data('spendtx');
+    if (s.status !== 'ok' || !s.data.length) { box.textContent = s.status === 'ok' ? 'אין נתונים' : 'לא הצלחתי לטעון את פירוט ההוצאות'; return; }
+    const ms = months(s.data), cK = ms[ms.length - 1], pK = ms[ms.length - 2];
+    const byCat = new Map();
+    s.data.forEach(r => { if (!byCat.has(r.category)) byCat.set(r.category, []); byCat.get(r.category).push(r); });
+    const cats = [...byCat.entries()].map(([k, rows]) => {
+      const series = ms.map(m => rows.reduce((a, r) => a + (+r[m] || 0), 0));
+      return { k, rows, series, cur: series[series.length - 1], prev: series[series.length - 2], avg: series.reduce((a, b) => a + b, 0) / series.length };
+    }).filter(c => c.avg >= 50 || c.cur > 0 || c.prev > 0).sort((a, b) => (b.cur - a.cur) || (b.avg - a.avg));
+    const max = Math.max(1, ...cats.map(c => Math.max(c.cur, c.prev)));
+    cats.forEach(c => {
+      const [name, ic, col] = CAT[c.k] || [c.k, 'doc', 'doc'];
+      const item = el('div', 'sx-item c-' + col + (open.has(c.k) ? ' open' : ''));
+      const head = el('button', 'sx-head'); head.type = 'button'; head.setAttribute('aria-expanded', String(open.has(c.k)));
+      const nm = el('span', 'sx-name'); nm.append(el('b', null, name), el('small', null, 'ממוצע ' + nf(c.avg) + ' ₪ בחודש'));
+      const val = el('span', 'sx-val', nf(c.cur) + ' ₪');
+      const bar = el('span', 'sx-bar'); const f = el('i'); f.style.width = (100 * Math.max(0, c.cur) / max) + '%'; const pm = el('u'); pm.style.insetInlineStart = (100 * Math.max(0, c.prev) / max) + '%'; pm.title = 'החודש הקודם: ' + nf(c.prev) + ' ₪'; bar.append(f, pm);
+      head.append(fmIcon(ic, true, col), nm, val, trend(c.cur, c.prev), bar, el('span', 'sx-chev'));
+      const det = el('div', 'sx-detail');
+      det.append(spark(c.series, ms));
+      const list = el('div', 'sx-mlist');
+      c.rows.map(r => ({ r, cur: +r[cK] || 0, prev: +r[pK] || 0 })).filter(x => x.cur !== 0 || x.prev !== 0)
+        .sort((a, b) => (b.cur - a.cur) || (b.prev - a.prev)).forEach(x => {
+          const row = el('div', 'sx-m');
+          const a = el('div', 'sx-mname'); a.append(el('b', null, x.r.merchant === 'אחר' ? 'עסקים קטנים אחרים' : x.r.merchant));
+          const sub = [x.r.kind, 'בחודש הקודם ' + nf(x.prev) + ' ₪'].filter(Boolean).join(' · ');
+          a.append(el('small', null, sub));
+          row.append(a, el('span', 'sx-mval', nf(x.cur) + ' ₪'), trend(x.cur, x.prev, 'sm')); list.append(row);
+        });
+      if (!list.children.length) list.append(el('div', 'sx-empty', 'אין חיובים בקטגוריה הזו בחודשיים האחרונים.'));
+      det.append(list);
+      head.addEventListener('click', () => { const o = item.classList.toggle('open'); head.setAttribute('aria-expanded', String(o)); o ? open.add(c.k) : open.delete(c.k); });
+      item.append(head, det); box.append(item);
+    });
+  });
+})();

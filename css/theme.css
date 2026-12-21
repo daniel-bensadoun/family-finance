@@ -366,3 +366,51 @@ body.sheet-open{overflow:hidden}
   .fm .st-fval{grid-column:1;grid-row:2}
   .fm .st-fund .st-trend{grid-column:2;grid-row:1 / span 2}
 }
+
+/* ===== הוצאות: מגמה מול החודש הקודם ===== */
+.fm .sx-list{display:grid;margin-top:12px;border-top:1px solid var(--line)}
+.fm .sx-item{border-bottom:1px solid var(--line)}
+.fm .sx-head{width:100%;display:grid;grid-template-columns:30px 1fr auto auto 14px;grid-template-areas:"ic name val trend chev" "ic bar bar bar bar";align-items:center;column-gap:12px;row-gap:8px;background:none;border:0;color:var(--ink);font:inherit;text-align:start;padding:14px 0 12px;cursor:pointer}
+.fm .sx-head>.ic{grid-area:ic;align-self:start}
+.fm .sx-name{grid-area:name;display:flex;flex-direction:column;min-width:0}
+.fm .sx-name b{font-weight:600;font-size:15px}
+.fm .sx-name small{font-size:12px;color:var(--muted)}
+.fm .sx-val{grid-area:val;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
+.fm .sx-head>.sx-trend{grid-area:trend}
+.fm .sx-chev{grid-area:chev;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);justify-self:center;margin-top:-4px;transition:transform .15s}
+.fm .sx-item.open .sx-chev{transform:rotate(-135deg);margin-top:4px}
+.fm .sx-bar{grid-area:bar;position:relative;height:8px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.fm .sx-bar i{display:block;height:100%;border-radius:999px;background:var(--c)}
+.fm .sx-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-inline-start:-1px;background:var(--ink);opacity:.55;border-radius:2px}
+.fm .sx-trend{display:inline-grid;grid-template-columns:auto auto;column-gap:5px;align-items:baseline;justify-items:end;font-variant-numeric:tabular-nums;min-width:96px}
+.fm .sx-trend i{font-style:normal;font-size:11px;grid-row:1 / span 2;align-self:center}
+.fm .sx-trend b{font-weight:600;font-size:14px}
+.fm .sx-trend small{font-size:12px;grid-column:2}
+.fm .sx-trend.up{color:var(--bad)} .fm .sx-trend.down{color:var(--money)} .fm .sx-trend.flat{color:var(--muted)}
+.fm .sx-trend.sm{min-width:88px} .fm .sx-trend.sm b{font-size:13.5px}
+.fm .sx-detail{display:none;padding:0 0 14px;margin-inline-start:42px}
+.fm .sx-item.open .sx-detail{display:block}
+.fm .sx-spark{width:100%;max-width:420px;height:auto;display:block;margin:0 0 10px}
+.fm .sx-spark rect{fill:color-mix(in srgb,var(--c) 30%,transparent)}
+.fm .sx-spark rect.prev{fill:color-mix(in srgb,var(--c) 60%,transparent)}
+.fm .sx-spark rect.cur{fill:var(--c)}
+.fm .sx-spark text{font-size:10px;fill:var(--muted)}
+.fm .sx-mlist{display:grid;gap:2px}
+.fm .sx-m{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--paper)}
+.fm .sx-mname{display:flex;flex-direction:column;min-width:0}
+.fm .sx-mname b{font-weight:500;font-size:14px;overflow-wrap:anywhere}
+.fm .sx-mname small{font-size:12px;color:var(--muted)}
+.fm .sx-mval{font-variant-numeric:tabular-nums;font-size:13.5px}
+.fm .sx-empty{font-size:13px;color:var(--muted);padding:6px 0}
+.fm .sx-head:focus-visible{outline:2px solid var(--money);outline-offset:2px;border-radius:8px}
+@media (max-width:640px){
+  .fm .sx-head{grid-template-columns:30px 1fr auto 14px;grid-template-areas:"ic name trend chev" "ic val val ." "ic bar bar bar";row-gap:6px}
+  .fm .sx-val{font-size:14px;color:var(--muted);font-weight:500}
+  .fm .sx-detail{margin-inline-start:0}
+  .fm .sx-m{grid-template-columns:1fr auto}
+  .fm .sx-mval{grid-column:1;grid-row:2;color:var(--muted);font-size:12.5px}
+  .fm .sx-m .sx-trend{grid-column:2;grid-row:1 / span 2}
+}
+
+.fm .sx-trend b,.fm .sx-trend small,.fm .st-trend b,.fm .st-trend small{direction:ltr;unicode-bidi:isolate}
+.fm .sx-spark{direction:ltr}

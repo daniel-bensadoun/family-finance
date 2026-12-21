@@ -45,7 +45,7 @@
     setParams(p) { params = Object.assign({}, params, p); Object.keys(cache).forEach(k => delete cache[k]); schedule(); },
     setLink(id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} schedule(); },
     load(rows) { Object.assign(raw, rows);
-      (rows.notes || []).forEach(n => document.querySelectorAll('[data-note="' + n.id + '"]').forEach(el => { el.textContent = n.text || ''; })); Object.keys(cache).forEach(k => delete cache[k]); state = 'ok'; render(); },
+      (rows.notes || []).forEach(n => document.querySelectorAll('[data-note="' + n.id + '"]').forEach(el => { el.textContent = String(n.text || '').replace(/\d{1,2}\/\d{4}\s*[–-]\s*\d{1,2}\/\d{4}/g, m => '\u2066' + m + '\u2069'); })); Object.keys(cache).forEach(k => delete cache[k]); state = 'ok'; render(); },
     fail() { state = 'error'; render(); },
     render
   };

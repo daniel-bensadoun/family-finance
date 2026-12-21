@@ -423,3 +423,65 @@
     const t = document.querySelector('.tab[data-tab="' + b.dataset.goto + '"]'); if (t) { t.click(); window.scrollTo({ top: 0 }); }
   });
 })();
+
+// ===== סקירה: תקציב חודשי – הכנסה קבועה, הוצאות קבועות, ומה נשאר להוצאות השוטפות =====
+(function () {
+  const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const mname = m => MONTHS[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+  const mshort = m => MONTHS[+m.slice(5, 7) - 1];
+  const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const OUT = ['card', 'mortgage', 'mom_mortgage', 'loan', 'hesed', 'kupah', 'bankfees', 'smalltx'];
+  function line(sign, label, sub, val, cls) {
+    const r = el('div', 'bg-line ' + (cls || ''));
+    const t = el('div', 'bg-t'); t.append(el('span', 'bg-label', label)); if (sub) t.append(el('small', null, sub));
+    r.append(el('span', 'bg-sign', sign), t, el('b', 'bg-val', nf(val) + ' ₪')); return r;
+  }
+  dash.draw('budget', box => {
+    box.replaceChildren();
+    const inc = dash.data('income'), out = dash.data('outflow'), cf = dash.data('cashflow');
+    if ([inc, out, cf].some(s => s.status === 'loading')) { box.textContent = '—'; return; }
+    if ([inc, out, cf].some(s => s.status !== 'ok')) { box.textContent = 'לא הצלחתי לטעון את הנתונים'; return; }
+    const fixedOf = m => (cf.data.find(r => r.month === m) || {}).total;
+    // הכנסה קבועה: משכורת וקצבת ילדים, ממוצע 3 החודשים האחרונים
+    const ir = inc.data.slice().sort((a, b) => a.month.localeCompare(b.month)).slice(-3);
+    const salary = ir.reduce((a, r) => a + (+r.salary || 0), 0) / ir.length, child = ir.reduce((a, r) => a + (+r.child || 0), 0) / ir.length;
+    const income = salary + child;
+    // הוצאות קבועות לחודש רגיל: החודש הראשון בתחזית (אחרי השינויים)
+    const plan = cf.data.find(r => r.forecast) || cf.data[cf.data.length - 1];
+    const fixed = plan.total, left = income - fixed;
+    // הוצאות שוטפות בפועל: כל מה שיצא, פחות הקבועות, ב-3 החודשים האחרונים שיש להם נתונים
+    const rows = out.data.filter(r => fixedOf(r.month) != null).sort((a, b) => a.month.localeCompare(b.month)).slice(-3)
+      .map(r => ({ m: r.month, v: OUT.reduce((a, k) => a + (+r[k] || 0), 0) - fixedOf(r.month) }));
+    const avg = rows.reduce((a, r) => a + r.v, 0) / rows.length, last = rows[rows.length - 1];
+    const gap = left - avg;
+
+    const L = el('div', 'bg-ledger');
+    L.append(line('+', 'הכנסה קבועה', 'משכורת ' + nf(salary) + ' ₪ וקצבת ילדים ' + nf(child) + ' ₪', income, 'in'));
+    L.append(line('−', 'הוצאות קבועות', 'משכנתאות, הלוואות, ביטוחים וחשבונות, לפי ' + mname(plan.month), fixed, 'fx'));
+    L.append(line('=', 'נשאר להוצאות השוטפות', 'אוכל, קניות, בגדים, יציאות, בית ונסיעות', left, 'left'));
+    box.append(L);
+
+    const act = el('div', 'bg-actual');
+    const head = el('div', 'bg-ah'); head.append(el('span', null, 'הוצאות שוטפות בפועל, ממוצע ' + rows.map(r => mshort(r.m)).join(', ')), el('b', null, nf(avg) + ' ₪'));
+    const max = Math.max(left, avg, 1);
+    const bar = el('div', 'bg-bar'); const fill = el('i', avg > left ? 'over' : ''); fill.style.width = (100 * avg / max) + '%';
+    const mk = el('u'); mk.style.insetInlineStart = (100 * Math.max(0, left) / max) + '%'; mk.title = 'התקציב: ' + nf(left) + ' ₪';
+    bar.append(fill, mk);
+    const legend = el('div', 'bg-leg'); legend.append(el('span', null, 'הקו: התקציב ' + nf(left) + ' ₪'), el('span', null, mname(last.m) + ': ' + nf(last.v) + ' ₪'));
+    act.append(head, bar, legend);
+    box.append(act);
+
+    const res = el('div', 'bg-result ' + (gap < 0 ? 'neg' : 'pos'));
+    if (gap < 0) {
+      res.append(el('b', null, 'חסרים כ-' + nf(gap) + ' ₪ בכל חודש'));
+      const draws = inc.data.slice(-2).reduce((a, r) => a + (+r.savings_draw || 0), 0);
+      res.append(el('span', null, 'ההוצאות השוטפות גבוהות פי ' + (avg / Math.max(left, 1)).toFixed(1) + ' ממה שנשאר אחרי הקבועות. כדי להיות מאוזנים צריך לרדת לכ-' + nf(left) + ' ₪ בחודש, או להגדיל הכנסה.' + (draws ? ' בחודשיים האחרונים הפער מומן ממשיכות מהחיסכון (' + nf(draws) + ' ₪).' : '')));
+    } else {
+      res.append(el('b', null, 'נשארים כ-' + nf(gap) + ' ₪ בכל חודש'));
+      res.append(el('span', null, 'ההוצאות השוטפות נמוכות ממה שנשאר אחרי הקבועות.'));
+    }
+    box.append(res);
+    const go = el('button', 'linkbtn', 'איפה הכסף השוטף הולך'); go.type = 'button'; go.dataset.goto = 'spending'; box.append(go);
+  });
+})();

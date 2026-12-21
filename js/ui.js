@@ -451,7 +451,7 @@
     const plan = cf.data.find(r => r.forecast) || cf.data[cf.data.length - 1];
     const fixed = plan.total, left = income - fixed;
     // הוצאות שוטפות בפועל: כל מה שיצא, פחות הקבועות, ב-3 החודשים האחרונים שיש להם נתונים
-    const rows = out.data.filter(r => fixedOf(r.month) != null).sort((a, b) => a.month.localeCompare(b.month)).slice(-3)
+    const rows = out.data.filter(r => fixedOf(r.month) != null && !(r.forecast === true || r.forecast === 'TRUE')).sort((a, b) => a.month.localeCompare(b.month)).slice(-3)
       .map(r => ({ m: r.month, v: OUT.reduce((a, k) => a + (+r[k] || 0), 0) - fixedOf(r.month) }));
     const avg = rows.reduce((a, r) => a + r.v, 0) / rows.length, last = rows[rows.length - 1];
     const gap = left - avg;
@@ -483,5 +483,53 @@
     }
     box.append(res);
     const go = el('button', 'linkbtn', 'איפה הכסף השוטף הולך'); go.type = 'button'; go.dataset.goto = 'spending'; box.append(go);
+  });
+})();
+
+// ===== סקירה: הוצאות משתנות בחודש הנוכחי, עד היום =====
+(function () {
+  const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  function prep() {
+    const s = dash.data('cardnow'); if (s.status !== 'ok' || !s.data.length) return null;
+    const dated = s.data.filter(r => r.date).map(r => String(r.date)).sort();
+    const last = dated[dated.length - 1] || ''; const month = last.slice(0, 7);
+    const vr = s.data.filter(r => !r.kind && r.status !== 'צפוי');
+    const spent = vr.reduce((a, r) => a + (+r.amount || 0), 0);
+    const pending = vr.filter(r => r.status === 'ממתין לקליטה').reduce((a, r) => a + (+r.amount || 0), 0);
+    const by = new Map(); vr.forEach(r => by.set(r.category, (by.get(r.category) || 0) + (+r.amount || 0)));
+    const inc = dash.data('income'), cf = dash.data('cashflow');
+    let budget = null, income = 0, fixed = 0;
+    if (inc.status === 'ok' && cf.status === 'ok') {
+      const ir = inc.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month))).slice(-3);
+      income = ir.reduce((a, r) => a + (+r.salary || 0) + (+r.child || 0), 0) / ir.length;
+      const f = cf.data.find(r => r.month === month); if (f) { fixed = f.total; budget = income - fixed; }
+    }
+    return { month, last, spent, pending, by, budget, income, fixed };
+  }
+  dash.draw('cm_title', e => { const x = prep(); e.textContent = x && x.month ? 'הוצאות משתנות ב' + MONTHS[+x.month.slice(5, 7) - 1] : 'הוצאות משתנות החודש'; });
+  dash.draw('cm_main', box => {
+    box.replaceChildren(); const x = prep();
+    if (!x) { box.textContent = dash.data('cardnow').status === 'loading' ? '—' : 'אין עדיין נתונים לחודש הזה'; return; }
+    const d = x.last.split('-'); const asof = d.length === 3 ? d[2] + '/' + d[1] : '';
+    const top = el('div', 'cm-top'); top.append(el('b', 'cm-big', nf(x.spent) + ' ₪'), el('span', 'cm-asof', 'עד ' + asof));
+    box.append(top);
+    if (x.pending) box.append(el('div', 'cm-sub', 'כולל ' + nf(x.pending) + ' ₪ בעסקאות שאושרו ועוד לא נקלטו. בלי הוראות קבע ותשלומים, שכבר נספרו בתשלומים הקבועים.'));
+    if (x.budget != null) {
+      const y = +x.month.slice(0, 4), m = +x.month.slice(5, 7), days = new Date(y, m, 0).getDate(), today = +d[2] || days;
+      const max = Math.max(x.budget, x.spent, 1);
+      const bar = el('div', 'bg-bar'); const fill = el('i', x.spent > x.budget ? 'over' : ''); fill.style.width = (100 * x.spent / max) + '%';
+      const mk = el('u'); mk.style.insetInlineStart = (100 * Math.max(0, x.budget) / max) + '%'; bar.append(fill, mk);
+      const leg = el('div', 'bg-leg'); leg.append(el('span', null, 'הקו: ' + nf(x.budget) + ' ₪ שנשארים אחרי הקבועות'), el('span', null, (days - today) + ' ימים לסוף החודש'));
+      const why = el('div', 'cm-why', 'הכנסה קבועה ' + nf(x.income) + ' ₪ פחות תשלומים קבועים ' + nf(x.fixed) + ' ₪ = ' + nf(x.budget) + ' ₪ להוצאות המשתנות.');
+      const res = el('div', 'cm-res ' + (x.spent > x.budget ? 'neg' : 'pos'), x.spent > x.budget ? 'כבר ' + nf(x.spent - x.budget) + ' ₪ מעבר למה שנשאר החודש' : 'נשארו ' + nf(x.budget - x.spent) + ' ₪ עד סוף החודש');
+      box.append(bar, leg, res, why);
+    }
+    const list = el('div', 'cm-cats'); list.append(el('div', 'var-h', 'על מה'));
+    [...x.by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).forEach(([k, v]) => {
+      const r = el('div', 'var-row'); r.append(el('span', null, k), el('b', null, nf(v) + ' ₪')); list.append(r);
+    });
+    box.append(list);
   });
 })();

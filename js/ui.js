@@ -224,3 +224,64 @@
     el.textContent = sav ? 'לא כולל הפקדות לפנסיה ולהשתלמות (' + nf(sav) + ' ₪ בחודש' + (emp ? ', מתוכם ' + nf(emp) + ' ₪ מהמעסיק' : '') + '). הן יורדות מהשכר, לא מהעו״ש.' : '';
   });
 })();
+
+// ===== חיסכון: שינוי מהחודש הקודם לפי סוג, ולחיצה לפירוט לפי קופה =====
+(function () {
+  const TYPES = [['pension', 'פנסיה', '--savings'], ['hish', 'קרנות השתלמות', '--car'], ['gemel', 'קופות גמל', '--life']];
+  const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
+  const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '');
+  const pct = (a, b) => (b ? (a / b * 100) : 0);
+  const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const mname = m => { const [y, mm] = String(m).split('-'); return MONTHS[+mm - 1] + ' ' + y; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function trend(delta, base, cls) {
+    const t = el('span', 'st-trend ' + (delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat') + (cls ? ' ' + cls : ''));
+    t.append(el('i', null, delta > 0 ? '▲' : delta < 0 ? '▼' : '•'), el('b', null, sign(delta) + nf(delta) + ' ₪'), el('small', null, sign(delta) + Math.abs(pct(delta, base)).toFixed(1) + '%'));
+    return t;
+  }
+  const open = new Set();
+
+  dash.draw('savtypes_asof', e => {
+    const s = dash.data('invseries'); if (s.status !== 'ok' || s.data.length < 2) { e.textContent = ''; return; }
+    const d = s.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));
+    e.textContent = mname(d[d.length - 1].month) + ' לעומת ' + mname(d[d.length - 2].month) + '. לחיצה על סוג מציגה את הקופות שבו.';
+  });
+
+  dash.draw('savtypes', box => {
+    box.replaceChildren();
+    const ser = dash.data('invseries'), gain = dash.data('invgain');
+    if (ser.status !== 'ok' || ser.data.length < 2) { box.textContent = '—'; return; }
+    const d = ser.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));
+    const cur = d[d.length - 1], prev = d[d.length - 2];
+    const funds = gain.status === 'ok' ? gain.data : [];
+    TYPES.forEach(([k, name, col]) => {
+      if (cur[k] == null) return;
+      const now = +cur[k], before = +prev[k], delta = now - before;
+      const dep = (+cur[k + '_in'] || 0) - (+prev[k + '_in'] || 0), market = delta - dep;
+      const item = el('div', 'st-item' + (open.has(k) ? ' open' : ''));
+      const head = el('button', 'st-head'); head.type = 'button'; head.setAttribute('aria-expanded', String(open.has(k)));
+      const nm = el('span', 'st-name'); const dot = el('i', 'st-dot'); dot.style.background = 'var(' + col + ')';
+      nm.append(dot, el('span', null, name));
+      const val = el('span', 'st-val', nf(now) + ' ₪');
+      head.append(nm, val, trend(delta, before), el('span', 'st-chev'));
+      const why = el('div', 'st-why');
+      why.textContent = (dep ? 'הפקדות ' + sign(dep) + nf(dep) + ' ₪' : 'בלי הפקדות') + ', ' + (market >= 0 ? 'רווח מהשוק ' : 'הפסד בשוק ') + sign(market) + nf(market) + ' ₪';
+      const det = el('div', 'st-detail');
+      funds.filter(f => f.type === k).sort((a, b) => b.balance - a.balance).forEach(f => {
+        const bal = +f.balance, dep2 = +f.monthly || 0, rm = Math.pow(1 + (+f.r1 || 0) / 100, 1 / 12) - 1;
+        const pb = (bal - dep2) / (1 + rm), dlt = bal - pb, mk = dlt - dep2;
+        const row = el('div', 'st-fund');
+        const a = el('div', 'st-fname'); a.append(el('b', null, f.name), el('small', null, f.owner + (dep2 ? ' · הפקדה ' + nf(dep2) + ' ₪' : ' · בלי הפקדות') + ' · תשואה בשנה ' + (+f.r1).toFixed(1) + '%'));
+        row.append(a, el('span', 'st-fval', nf(bal) + ' ₪'), trend(dlt, pb, 'sm'));
+        const w = el('div', 'st-fwhy', 'מזה ' + (mk >= 0 ? 'רווח מהשוק ' : 'הפסד ') + sign(mk) + nf(mk) + ' ₪ (הערכה)');
+        row.append(w); det.append(row);
+      });
+      if (!det.children.length) det.append(el('div', 'st-fwhy', 'אין פירוט לפי קופה'));
+      head.addEventListener('click', () => {
+        const isOpen = item.classList.toggle('open'); head.setAttribute('aria-expanded', String(isOpen));
+        isOpen ? open.add(k) : open.delete(k);
+      });
+      item.append(head, why, det); box.append(item);
+    });
+  });
+})();

@@ -329,3 +329,40 @@ body.sheet-open{overflow:hidden}
 
 .fm .hero-src{font-size:12.5px;color:var(--muted);margin-top:6px}
 .fm .hero-src:empty{display:none}
+
+/* ===== חיסכון: שינוי מהחודש הקודם ===== */
+.fm .st-list{display:grid;margin-top:12px;border-top:1px solid var(--line)}
+.fm .st-item{border-bottom:1px solid var(--line)}
+.fm .st-head{width:100%;display:grid;grid-template-columns:1fr auto auto 16px;align-items:center;gap:14px;background:none;border:0;color:var(--ink);font:inherit;text-align:start;padding:14px 0 4px;cursor:pointer}
+.fm .st-name{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px}
+.fm .st-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.fm .st-val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.fm .st-trend{display:inline-grid;grid-template-columns:auto auto;column-gap:5px;align-items:baseline;justify-items:end;font-variant-numeric:tabular-nums;min-width:110px}
+.fm .st-trend i{font-style:normal;font-size:11px;grid-row:1 / span 2;align-self:center}
+.fm .st-trend b{font-weight:600;font-size:15px}
+.fm .st-trend small{font-size:12px;grid-column:2}
+.fm .st-trend.up{color:var(--money)} .fm .st-trend.down{color:var(--bad)} .fm .st-trend.flat{color:var(--muted)}
+.fm .st-trend.sm{min-width:96px} .fm .st-trend.sm b{font-size:14px}
+.fm .st-chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);justify-self:center;margin-top:-4px;transition:transform .15s}
+.fm .st-item.open .st-chev{transform:rotate(-135deg);margin-top:4px}
+.fm .st-why{font-size:13px;color:var(--muted);padding:0 20px 12px 0}
+.fm .st-detail{display:none;padding:0 0 12px;margin-inline-start:20px}
+.fm .st-item.open .st-detail{display:grid;gap:2px}
+.fm .st-fund{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--paper)}
+.fm .st-fname{display:flex;flex-direction:column;min-width:0}
+.fm .st-fname b{font-weight:500;font-size:14.5px}
+.fm .st-fname small{font-size:12px;color:var(--muted)}
+.fm .st-fval{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--muted)}
+.fm .st-fwhy{grid-column:1 / -1;font-size:12px;color:var(--muted)}
+.fm .st-head:focus-visible{outline:2px solid var(--money);outline-offset:2px;border-radius:8px}
+@media (max-width:640px){
+  .fm .st-head{grid-template-columns:1fr auto 16px;row-gap:2px}
+  .fm .st-val{grid-column:1;grid-row:2;font-size:13px}
+  .fm .st-trend{grid-column:2;grid-row:1 / span 2}
+  .fm .st-chev{grid-column:3;grid-row:1 / span 2}
+  .fm .st-why{padding-inline-start:0}
+  .fm .st-detail{margin-inline-start:0}
+  .fm .st-fund{grid-template-columns:1fr auto}
+  .fm .st-fval{grid-column:1;grid-row:2}
+  .fm .st-fund .st-trend{grid-column:2;grid-row:1 / span 2}
+}

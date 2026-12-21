@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="12">
+<meta name="app-version" content="13">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sheets.googleapis.com https://openidconnect.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -14,8 +14,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=12">
-<link rel="stylesheet" href="css/theme.css?v=12">
+<link rel="stylesheet" href="css/dashboard.css?v=13">
+<link rel="stylesheet" href="css/theme.css?v=13">
 </head>
 <body>
 <main id="gate">
@@ -127,6 +127,12 @@
       <div class="chart" data-source="invseries" data-draw="invchart" style="min-height:300px"></div>
       <div class="note" data-note="n4"></div>
     </div>
+    <div class="card" id="c-savtypes" style="margin-top:var(--cds-gap-md)">
+      <div class="ttl">מה השתנה מהחודש הקודם</div>
+      <div class="kl" data-draw="savtypes_asof"></div>
+      <div class="st-list" data-draw="savtypes"></div>
+      <div class="note">השינוי בכל סוג לקוח מהגרף של 5 השנים. השינוי בכל קופה הוא הערכה: היתרה, פחות ההפקדה החודשית, ותשואת 12 החודשים של הקופה מחולקת לחודש.</div>
+    </div>
     <div class="sec"><span class="ic sm c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><h2 id="invgain-h">רווח לפי קופה</h2></div>
     <div class="tw"><table data-source="invgain" data-row-key="id" id="invgain-table">
       <thead><tr><th data-field="name">קופה</th><th data-field="owner">של מי</th><th data-field="balance">צבירה היום ₪</th><th data-field="g1">רווח שנה ₪</th><th data-field="g3">רווח 3 שנים ₪</th><th data-field="g5">רווח 5 שנים ₪</th><th data-field="r1">תשואה שנה</th><th data-field="r5">תשואה 5 שנים</th></tr></thead>
@@ -218,14 +224,14 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/update.js?v=12"></script>
-<script src="js/config.js?v=12"></script>
-<script src="js/dash.js?v=12"></script>
-<script src="js/tabs.js?v=12"></script>
-<script src="js/dashboard.js?v=12"></script>
-<script src="js/income.js?v=12"></script>
-<script src="js/ui.js?v=12"></script>
-<script src="js/auth.js?v=12"></script>
+<script src="js/update.js?v=13"></script>
+<script src="js/config.js?v=13"></script>
+<script src="js/dash.js?v=13"></script>
+<script src="js/tabs.js?v=13"></script>
+<script src="js/dashboard.js?v=13"></script>
+<script src="js/income.js?v=13"></script>
+<script src="js/ui.js?v=13"></script>
+<script src="js/auth.js?v=13"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

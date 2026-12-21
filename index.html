@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="21">
+<meta name="app-version" content="22">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sheets.googleapis.com https://openidconnect.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -14,8 +14,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=21">
-<link rel="stylesheet" href="css/theme.css?v=21">
+<link rel="stylesheet" href="css/dashboard.css?v=22">
+<link rel="stylesheet" href="css/theme.css?v=22">
 </head>
 <body>
 <main id="gate">
@@ -63,11 +63,6 @@
   <h1 class="pagetitle" id="pagetitle" hidden></h1>
 
   <section id="overview" data-tabpanel>
-    <div class="card budget" id="c-budget">
-      <div class="ttl">כמה נכנס, כמה יוצא, וכמה נשאר</div>
-      <div class="kl">חודש רגיל, בלי הוצאות חד-פעמיות גדולות</div>
-      <div data-draw="budget"></div>
-    </div>
     <div class="card" id="c-flow" data-embeddable>
       <div class="kh"><span class="ic c-doc"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><div class="ttl">תשלומים קבועים בחודש</div><div class="kl">כל מה שיורד כל חודש, בכרטיס או מהעו״ש: משכנתאות, הלוואות, ביטוחים, ארנונה, ועד בית, חשמל, מים, גז, תקשורת, חוגים ורכב. תשלום שנתי או דו-חודשי מחולק לפי חודש. לא כולל קניות שוטפות.</div></div></div>
       <div class="flowhead">
@@ -80,6 +75,12 @@
       <div class="ttl" style="margin-top:var(--cds-gap-md);font-size:var(--cds-font-size-body)">ממה נובעים השינויים</div>
       <ul class="tl" data-source="cashflow" data-draw="flowwhy"></ul>
       <div class="note" data-note="n1"></div>
+    </div>
+
+    <div class="card" id="c-month">
+      <div class="kh"><span class="ic c-spend"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><div class="ttl" data-draw="cm_title">הוצאות משתנות החודש</div><div class="kl">עד היום, בכל כרטיסי האשראי. לא סופי.</div></div></div>
+      <div data-draw="cm_main"></div>
+      <button type="button" class="linkbtn" data-goto="spending">כל ההוצאות לפי חודש</button>
     </div>
 
     <div class="sec"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><h2 id="alerts-h">דורש טיפול</h2></div>
@@ -253,15 +254,15 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/update.js?v=21"></script>
-<script src="js/config.js?v=21"></script>
-<script src="js/dash.js?v=21"></script>
-<script src="js/tabs.js?v=21"></script>
-<script src="js/dashboard.js?v=21"></script>
-<script src="js/income.js?v=21"></script>
-<script src="js/expenses.js?v=21"></script>
-<script src="js/ui.js?v=21"></script>
-<script src="js/auth.js?v=21"></script>
+<script src="js/update.js?v=22"></script>
+<script src="js/config.js?v=22"></script>
+<script src="js/dash.js?v=22"></script>
+<script src="js/tabs.js?v=22"></script>
+<script src="js/dashboard.js?v=22"></script>
+<script src="js/income.js?v=22"></script>
+<script src="js/expenses.js?v=22"></script>
+<script src="js/ui.js?v=22"></script>
+<script src="js/auth.js?v=22"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

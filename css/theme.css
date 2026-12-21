@@ -149,6 +149,11 @@ body.sheet-open{overflow:hidden}
 .fm #overview>.card,.fm section>.card+.card{margin-top:0}
 .fm .cols,.fm .grid2{gap:12px}
 
+/* מקרא קווים */
+.fm .legend .ln{display:inline-block;width:18px;height:0;border-top:3px solid var(--mortgage);margin-inline-end:6px;vertical-align:middle}
+.fm .legend .ln.dashed{border-top-style:dashed}
+.fm .legend .hint{color:var(--muted)}
+
 /* נושאים לטיפול */
 .fm .alerts{gap:8px}
 .fm .al{border-radius:14px;padding:14px;gap:12px;cursor:pointer;background:var(--surface)}
@@ -189,6 +194,23 @@ body.sheet-open{overflow:hidden}
   .fm .kpis .kv{grid-column:2;grid-row:1 / span 2;margin:0;font-size:20px}
   .fm .kpis .ks{grid-column:1;margin-top:0}
   .fm .flowhead .big{font-size:24px}
+  .fm .flowhead{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fm .flowhead .savebadge{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:baseline}
+  .fm .tl li{grid-template-columns:1fr}
+  .fm .tl li>.ic{display:none}
+  .fm .legend .hint{display:none}
+  .fm .catlist{gap:14px}
+  .fm .catrow{grid-template-columns:30px 1fr auto;row-gap:6px}
+  .fm .catrow>.ic{grid-column:1;grid-row:1 / span 2;align-self:start}
+  .fm .catrow>span:not(.v):not(.ic){grid-column:2;grid-row:1}
+  .fm .catrow .v{grid-column:3;grid-row:1}
+  .fm .catrow .bar{grid-column:2 / 4;grid-row:2;height:8px}
+  .fm .ov{grid-template-columns:1fr;padding:14px}
+  .fm .ov>.ic{display:none}
+  .fm .ov .vs{gap:6px}
+  .fm .ov .vs>div{background:none;border:0;padding:0;font-size:14px}
+  .fm .ov .vs>div+div{padding-top:6px;border-top:1px dashed var(--line)}
+  .fm .chart{min-height:0!important}
   .fm .legend{font-size:12.5px}
   .fm .invchips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:0 16px 4px;scrollbar-width:none}
   .fm .invchips::-webkit-scrollbar{display:none}

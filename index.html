@@ -13,8 +13,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=3">
-<link rel="stylesheet" href="css/theme.css?v=3">
+<link rel="stylesheet" href="css/dashboard.css?v=4">
+<link rel="stylesheet" href="css/theme.css?v=4">
 </head>
 <body>
 <main id="gate">
@@ -62,13 +62,13 @@
 
   <section id="overview" data-tabpanel>
     <div class="card" id="c-flow" data-embeddable style="margin-top:var(--cds-gap-md)">
-      <div class="kh"><span class="ic c-doc"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><div class="ttl">כמה אני משלם כל חודש על תשלומים קבועים</div><div class="kl">משכנתא, הלוואות וביטוחים · ביטוחים שנתיים מחולקים ל-12</div></div></div>
+      <div class="kh"><span class="ic c-doc"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><div class="ttl">תשלומים קבועים בחודש</div><div class="kl">משכנתא, הלוואות וביטוחים. ביטוח שנתי מחולק ל-12 חודשים.</div></div></div>
       <div class="flowhead">
         <div><div class="kl">עד נובמבר 2026</div><div class="big dim"><span data-source="cashsum" data-field="before" data-row="0" data-draw="f_before" class="dash-skeleton">—</span> ₪</div></div>
         <div><div class="kl">מינואר 2027</div><div class="big"><span data-source="cashsum" data-field="next" data-row="0" data-draw="f_next" class="dash-skeleton">—</span> ₪</div></div>
         <div class="savebadge"><b>−<span data-source="cashsum" data-field="saved_month" data-row="0" data-draw="f_sm" class="dash-skeleton">—</span> ₪ בחודש</b><span>כ-<span data-source="cashsum" data-field="saved_year" data-row="0" data-draw="f_sy" class="dash-skeleton">—</span> ₪ בשנה</span></div>
       </div>
-      <div class="legend"><span>קו מלא – מה ששולם · קו מקווקו – תחזית · ▼ ירידה בתשלום · ריחוף על חודש מראה את הפירוט</span></div>
+      <div class="legend"><span><i class="ln solid"></i>שולם</span><span><i class="ln dashed"></i>תחזית</span><span class="hint">נגיעה בחודש מציגה פירוט</span></div>
       <div class="chart" data-source="cashflow" data-draw="flowchart" style="min-height:270px"></div>
       <div class="ttl" style="margin-top:var(--cds-gap-md);font-size:var(--cds-font-size-body)">ממה נובעים השינויים</div>
       <ul class="tl" data-source="cashflow" data-draw="flowwhy"></ul>
@@ -181,12 +181,12 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/config.js?v=3"></script>
-<script src="js/dash.js?v=3"></script>
-<script src="js/tabs.js?v=3"></script>
-<script src="js/dashboard.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/auth.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
+<script src="js/dash.js?v=4"></script>
+<script src="js/tabs.js?v=4"></script>
+<script src="js/dashboard.js?v=4"></script>
+<script src="js/ui.js?v=4"></script>
+<script src="js/auth.js?v=4"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

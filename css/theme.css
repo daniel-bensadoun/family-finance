@@ -242,7 +242,7 @@ body.sheet-open{overflow:hidden}
 @media print{.topbar,.fm .bottomnav,.fm .sidenav{display:none}.fm .main{padding:0;margin:0}}
 
 /* ===== עלות המינוס ===== */
-.fm .odcard{margin-top:12px}
+
 .fm .od-main{margin:14px 0 12px}
 .fm .od-cost{display:flex;align-items:baseline;gap:8px}
 .fm .od-cost b{font-size:34px;font-weight:600;color:var(--bad);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -321,7 +321,7 @@ body.sheet-open{overflow:hidden}
 @media (min-width:1200px){
   .fm #overview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
   .fm #overview>.sec,.fm #overview>.alerts,.fm #overview>.note{grid-column:1 / -1}
-  .fm #overview>.odcard{margin-top:0}
+  .fm #overview>.odmini{grid-column:1 / -1}
   .fm .where .funds{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fm .insgroups .inscards{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fm .contacts{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -414,3 +414,28 @@ body.sheet-open{overflow:hidden}
 
 .fm .sx-trend b,.fm .sx-trend small,.fm .st-trend b,.fm .st-trend small{direction:ltr;unicode-bidi:isolate}
 .fm .sx-spark{direction:ltr}
+
+/* ===== סקירה: הוצאות משתנות + ריבית מינוס מקוצרת ===== */
+.fm #c-var{margin-top:var(--cds-gap-md)}
+.fm .var-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px}
+.fm .var-big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fm .var-sub{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.fm .var-movers{margin-top:14px}
+.fm .var-h{font-size:13px;color:var(--muted);margin-bottom:4px}
+.fm .var-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.fm .linkbtn{margin-top:12px;background:none;border:0;padding:8px 0;color:var(--money);font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.fm .linkbtn::after{content:"";display:inline-block;width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-start:8px;vertical-align:middle}
+.fm .odmini{margin-top:var(--cds-gap-md);padding-block:0}
+.fm .odmini summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto 14px;align-items:center;gap:12px;padding:14px 0;cursor:pointer;min-height:44px}
+.fm .odmini summary::-webkit-details-marker{display:none}
+.fm .odmini summary .t{display:flex;flex-direction:column;min-width:0}
+.fm .odmini summary .t b{font-weight:600;font-size:15px}
+.fm .odmini summary .t small{font-size:12.5px;color:var(--muted)}
+.fm .odmini summary .v{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums}
+.fm .odmini summary .v b{font-size:17px;font-weight:600;color:var(--bad)}
+.fm .odmini summary .v small{font-size:12.5px;color:var(--muted)}
+.fm .odmini .chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:-4px;justify-self:center;transition:transform .15s}
+.fm .odmini[open] .chev{transform:rotate(-135deg);margin-top:4px}
+.fm .odmini summary:focus-visible{outline:2px solid var(--money);outline-offset:2px;border-radius:8px}
+.fm .od-body{padding:0 0 16px;border-top:1px solid var(--line)}
+.fm .od-body>.kl{margin-top:12px}

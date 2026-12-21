@@ -96,9 +96,16 @@
   dash.draw('od_main', box => {
     box.replaceChildren(); const st = get('odstatus'), tiers = get('odtiers'); if (!st || !st[0] || !tiers) return;
     const debt = Math.max(0, -(+st[0].balance)), m = monthlyCost(debt, tiers);
-    const a = el('div', 'od-cost'); a.append(el('b', null, 'כ-' + nf(m) + ' ₪'), el('span', null, 'בחודש'));
-    const b = el('div', 'od-sub'); b.textContent = 'כ-' + nf(m * 12) + ' ₪ בשנה, על מינוס של ' + nf(debt) + ' ₪ מתוך מסגרת של ' + nf(+st[0].limit) + ' ₪';
-    box.append(a, b);
+    box.append(el('div', 'od-sub', 'כ-' + nf(m * 12) + ' ₪ בשנה, על מינוס של ' + nf(debt) + ' ₪ מתוך מסגרת של ' + nf(+st[0].limit) + ' ₪'));
+  });
+  dash.draw('od_v', box => {
+    const st = get('odstatus'), tiers = get('odtiers'); if (!st || !st[0] || !tiers) { box.textContent = '—'; return; }
+    box.replaceChildren(el('b', null, 'כ-' + nf(monthlyCost(Math.max(0, -(+st[0].balance)), tiers)) + ' ₪'), el('small', null, 'בחודש'));
+  });
+  dash.draw('od_line', box => {
+    const st = get('odstatus'), q = get('odinterest'); if (!st || !st[0]) { box.textContent = ''; return; }
+    const fc = (q || []).find(r => r.forecast === true || r.forecast === 'TRUE');
+    box.textContent = 'מינוס ' + nf(Math.max(0, -(+st[0].balance))) + ' ₪' + (fc ? ' · בחיוב הרבעוני הקרוב: כ-' + nf(+fc.interest) + ' ₪' : '');
   });
 
   dash.draw('od_bar', box => {
@@ -300,6 +307,7 @@
     'חשבונות מסחר': ['חשבונות מסחר (Apex, Legends)', 'swap', 'loan'], 'חיות מחמד': ['חיות מחמד', 'home', 'home'],
     'עמלות': ['עמלות כרטיס', 'doc', 'doc'], 'לא מזוהה': ['לא מזוהה', 'doc', 'doc']
   };
+  window.SPEND_CAT_NAMES = Object.fromEntries(Object.entries(CAT).map(([k, v]) => [k, v[0]]));
   const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
   const mname = m => { const [y, mm] = m.split('-'); return MONTHS[+mm - 1] + ' ' + y; };
   const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
@@ -369,5 +377,49 @@
       head.addEventListener('click', () => { const o = item.classList.toggle('open'); head.setAttribute('aria-expanded', String(o)); o ? open.add(c.k) : open.delete(c.k); });
       item.append(head, det); box.append(item);
     });
+  });
+})();
+
+// ===== סקירה: הוצאות משתנות בכרטיסים, ומעבר ללשונית =====
+(function () {
+  const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const mname = m => { const [y, mm] = m.slice(1).split('-'); return MONTHS[+mm - 1] + ' ' + y; };
+  const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const FIXED = k => /^(הוראת קבע|תשלומים|\d+ תשלומי)/.test(String(k || ''));
+  function prep() {
+    const s = dash.data('spendtx'); if (s.status !== 'ok' || !s.data.length) return null;
+    const ms = Object.keys(s.data[0]).filter(k => /^m\d{4}-\d{2}$/.test(k)).sort(); if (ms.length < 2) return null;
+    const c = ms[ms.length - 1], p = ms[ms.length - 2];
+    const sum = (m, f) => s.data.filter(f).reduce((a, r) => a + (+r[m] || 0), 0);
+    const vr = r => !FIXED(r.kind);
+    return { s, ms, c, p, cur: sum(c, vr), prev: sum(p, vr), fixed: sum(c, r => FIXED(r.kind)), total: sum(c, () => true),
+      avg: ms.reduce((a, m) => a + sum(m, vr), 0) / ms.length };
+  }
+  function chip(d, base) {
+    const t = el('span', 'sx-trend ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat'));
+    t.append(el('i', null, d > 0 ? '▲' : d < 0 ? '▼' : '•'), el('b', null, (d > 0 ? '+' : d < 0 ? '−' : '') + nf(d) + ' ₪'),
+      el('small', null, base > 0 ? Math.round(Math.abs(d) / base * 100) + '%' : ''));
+    return t;
+  }
+  dash.draw('var_asof', e => { const x = prep(); e.textContent = x ? 'הוצאות ' + mname(x.c) + ' לעומת ' + mname(x.p) + ', בלי הוראות קבע ותשלומים' : ''; });
+  dash.draw('var_main', box => {
+    box.replaceChildren(); const x = prep(); if (!x) { box.textContent = 'אין עדיין פירוט חיובים'; return; }
+    const top = el('div', 'var-top'); top.append(el('b', 'var-big', nf(x.cur) + ' ₪'), chip(x.cur - x.prev, x.prev));
+    box.append(top, el('div', 'var-sub', 'ממוצע ' + nf(x.avg) + ' ₪ בחודש. סך החיוב בכרטיסים ' + nf(x.total) + ' ₪, מזה ' + nf(x.fixed) + ' ₪ הוראות קבע ותשלומים.'));
+  });
+  dash.draw('var_movers', box => {
+    box.replaceChildren(); const x = prep(); if (!x) return;
+    const cat = new Map();
+    x.s.data.filter(r => !FIXED(r.kind)).forEach(r => { const o = cat.get(r.category) || { c: 0, p: 0 }; o.c += +r[x.c] || 0; o.p += +r[x.p] || 0; cat.set(r.category, o); });
+    const names = (window.SPEND_CAT_NAMES || {});
+    const list = [...cat.entries()].map(([k, o]) => ({ k, d: o.c - o.p, p: o.p })).filter(o => Math.abs(o.d) >= 200).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4);
+    if (!list.length) return;
+    box.append(el('div', 'var-h', 'השינויים הגדולים מהחודש הקודם'));
+    list.forEach(o => { const row = el('div', 'var-row'); row.append(el('span', null, names[o.k] || o.k), chip(o.d, o.p)); box.append(row); });
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-goto]'); if (!b) return;
+    const t = document.querySelector('.tab[data-tab="' + b.dataset.goto + '"]'); if (t) { t.click(); window.scrollTo({ top: 0 }); }
   });
 })();

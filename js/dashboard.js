@@ -81,8 +81,8 @@ dash.calc('cashsum',{inputs:['cashflow'],title:'לפני ואחרי',description
   fn:(cashflow)=>{const g=m=>(cashflow.find(r=>r.month===m)||{}).total||0;
     const before=g('2026-11'),now=g('2026-12'),next=g('2027-01');
     return [{before,now,next,saved_month:before-next,saved_year:(before-next)*12}];}});
-dash.calc('spendsum',{inputs:['spending'],title:'ממוצע הוצאות בכרטיסים',description:'ממוצע החיובים החודשיים בכרטיסי מקס ב-12 החודשים המלאים (12/2025–11/2026)',
-  fn:(spending)=>{const full=spending.filter(r=>r.month<'2026-12'); return [{avg:Math.round(d3.mean(full,r=>+r.total)),year:d3.sum(full,r=>+r.total)}];}});
+dash.calc('spendsum',{inputs:['spending'],title:'ממוצע הוצאות בכרטיסים',description:'ממוצע ההוצאות החודשיות בכרטיסי מקס ב-12 חודשי הוצאה מלאים (12/2025–11/2026)',
+  fn:(spending)=>{const full=spending.filter(r=>r.month>='2025-12'&&r.month<='2026-11'); return [{avg:Math.round(d3.mean(full,r=>+r.total)),year:d3.sum(full,r=>+r.total)}];}});
 
 function numFrom(src,name,field){
   dash.draw(name,el=>{const t=dash.data(src);

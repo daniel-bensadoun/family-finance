@@ -368,7 +368,7 @@ function hbars(el,data,label,series,opts){
 }
 
 dash.draw('loanchart',el=>{const s=dash.data('loans'); if(failMsg(el,s,'ההלוואות'))return;
-  hbars(el,s.data,d=>d.name,[{key:'balance',name:'יתרה',color:()=>css('--mortgage')},{key:'original',name:'סכום מקורי',color:()=>'var(--cds-chart-muted)'}],{aria:'יתרת הלוואות מול סכום מקורי',fmt:v=>fmNum(v)+' ₪',fmtShort:v=>fmNum(v)+' ₪',values:true,rowH:48,valW:105});});
+  hbars(el,s.data.filter(d=>+d.balance>0),d=>d.name,[{key:'balance',name:'יתרה',color:()=>css('--mortgage')},{key:'original',name:'סכום מקורי',color:()=>'var(--cds-chart-muted)'}],{aria:'יתרת הלוואות מול סכום מקורי',fmt:v=>fmNum(v)+' ₪',fmtShort:v=>fmNum(v)+' ₪',values:true,rowH:48,valW:105});});
 
 dash.draw('paychart',el=>{const s=dash.data('paycat'); if(failMsg(el,s,'התשלומים'))return;
   const cc={'הלוואות':'--mortgage','ביטוח':'--health','חיסכון':'--savings'};

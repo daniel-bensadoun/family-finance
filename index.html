@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="13">
+<meta name="app-version" content="14">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sheets.googleapis.com https://openidconnect.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -14,8 +14,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=13">
-<link rel="stylesheet" href="css/theme.css?v=13">
+<link rel="stylesheet" href="css/dashboard.css?v=14">
+<link rel="stylesheet" href="css/theme.css?v=14">
 </head>
 <body>
 <main id="gate">
@@ -103,9 +103,10 @@
     </div>
     <div class="cols" style="margin-top:var(--cds-gap-md)">
       <div class="card" id="c-spendcat" data-embeddable>
-        <div class="ttl" style="margin-bottom:var(--cds-gap-md)">על מה הכסף הולך</div>
-        <div class="catlist" data-source="spendcat" data-draw="catlist"></div>
-        <div class="note" data-note="n3"></div>
+        <div class="ttl">על מה הכסף הולך</div>
+        <div class="kl" data-draw="spendtrend_asof"></div>
+        <div class="sx-list" data-draw="spendtrend"></div>
+        <div class="note">לפי חודש החיוב בכרטיסי מקס של שניכם. אדום: הוצאתם יותר מבחודש הקודם, ירוק: פחות. "עסקים קטנים אחרים" מאחד בתי עסק שסך החיובים בהם בכל התקופה נמוך מ-500 ₪.</div>
       </div>
       <div class="card" id="c-merchants" data-embeddable>
         <div class="ttl" style="margin-bottom:var(--cds-gap-sm)">בתי העסק הגדולים בשנה</div>
@@ -224,14 +225,14 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/update.js?v=13"></script>
-<script src="js/config.js?v=13"></script>
-<script src="js/dash.js?v=13"></script>
-<script src="js/tabs.js?v=13"></script>
-<script src="js/dashboard.js?v=13"></script>
-<script src="js/income.js?v=13"></script>
-<script src="js/ui.js?v=13"></script>
-<script src="js/auth.js?v=13"></script>
+<script src="js/update.js?v=14"></script>
+<script src="js/config.js?v=14"></script>
+<script src="js/dash.js?v=14"></script>
+<script src="js/tabs.js?v=14"></script>
+<script src="js/dashboard.js?v=14"></script>
+<script src="js/income.js?v=14"></script>
+<script src="js/ui.js?v=14"></script>
+<script src="js/auth.js?v=14"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

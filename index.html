@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="22">
+<meta name="app-version" content="24">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sheets.googleapis.com https://openidconnect.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -14,8 +14,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=22">
-<link rel="stylesheet" href="css/theme.css?v=22">
+<link rel="stylesheet" href="css/dashboard.css?v=24">
+<link rel="stylesheet" href="css/theme.css?v=24">
 </head>
 <body>
 <main id="gate">
@@ -44,22 +44,6 @@
   </div>
 
   <div class="main">
-  <header class="hero">
-    <div class="asof" data-draw="asof_hero">—</div>
-    <div class="hero-label">כל החסכונות שלכם</div>
-    <div class="hero-total"><span data-source="totals" data-field="total" data-row="0" data-draw="t_total" class="dash-skeleton">—</span><small>₪</small></div>
-    <div class="split" data-draw="herobar" aria-hidden="true"></div>
-    <div class="hero-src" data-note="n18"></div>
-    <div class="split-legend">
-      <div><i class="dot d1"></i>דניאל <b data-draw="k_daniel">—</b></div>
-      <div><i class="dot d2"></i>ג׳והנה <b data-draw="k_johanna">—</b></div>
-    </div>
-    <div class="hero-facts">
-      <div><span>יתרת הלוואות</span><b><span data-draw="k_debt">—</span> ₪</b></div>
-    </div>
-    <a class="urgent" href="#alerts-h"><b data-draw="t_urgent">—</b> נושאים דחופים לטיפול</a>
-    <span hidden data-draw="t_debt"></span>
-  </header>
   <h1 class="pagetitle" id="pagetitle" hidden></h1>
 
   <section id="overview" data-tabpanel>
@@ -70,18 +54,43 @@
         <div><div class="kl">מינואר 2027</div><div class="big"><span data-source="cashsum" data-field="next" data-row="0" data-draw="f_next" class="dash-skeleton">—</span> ₪</div></div>
         <div class="savebadge"><b>−<span data-source="cashsum" data-field="saved_month" data-row="0" data-draw="f_sm" class="dash-skeleton">—</span> ₪ בחודש</b><span>כ-<span data-source="cashsum" data-field="saved_year" data-row="0" data-draw="f_sy" class="dash-skeleton">—</span> ₪ בשנה</span></div>
       </div>
+      <details class="more-d">
+        <summary><span>פירוט לפי חודש וממה נובעים השינויים</span><i class="chev" aria-hidden="true"></i></summary>
       <div class="legend"><span><i class="ln solid"></i>שולם</span><span><i class="ln dashed"></i>תחזית</span><span class="hint">נגיעה בחודש מציגה פירוט</span></div>
       <div class="chart" data-source="cashflow" data-draw="flowchart" style="min-height:270px"></div>
       <div class="ttl" style="margin-top:var(--cds-gap-md);font-size:var(--cds-font-size-body)">ממה נובעים השינויים</div>
       <ul class="tl" data-source="cashflow" data-draw="flowwhy"></ul>
       <div class="note" data-note="n1"></div>
+      </details>
     </div>
 
     <div class="card" id="c-month">
       <div class="kh"><span class="ic c-spend"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><div class="ttl" data-draw="cm_title">הוצאות משתנות החודש</div><div class="kl">עד היום, בכל כרטיסי האשראי. לא סופי.</div></div></div>
       <div data-draw="cm_main"></div>
+      <details class="more-d">
+        <summary><span>על מה הלך הכסף</span><i class="chev" aria-hidden="true"></i></summary>
+        <div data-draw="cm_cats"></div>
+      </details>
       <button type="button" class="linkbtn" data-goto="spending">כל ההוצאות לפי חודש</button>
     </div>
+
+    <header class="hero">
+      <div class="asof" data-draw="asof_hero">—</div>
+      <div class="hero-label">כל החסכונות שלכם</div>
+      <div class="hero-total"><span data-source="totals" data-field="total" data-row="0" data-draw="t_total" class="dash-skeleton">—</span><small>₪</small></div>
+      <div class="split" data-draw="herobar" aria-hidden="true"></div>
+      <div class="hero-src" data-note="n18"></div>
+      <div class="split-legend">
+        <div><i class="dot d1"></i>דניאל <b data-draw="k_daniel">—</b></div>
+        <div><i class="dot d2"></i>ג׳והנה <b data-draw="k_johanna">—</b></div>
+      </div>
+      <div class="wtypes" data-draw="wtypes"></div>
+      <div class="hero-facts">
+        <div><span>יתרת הלוואות ומשכנתא</span><b><span data-draw="k_debt">—</span> ₪</b><small class="debt-chg" data-draw="k_debt_chg"></small></div>
+      </div>
+      <a class="urgent" href="#alerts-h"><b data-draw="t_urgent">—</b> נושאים דחופים לטיפול</a>
+      <span hidden data-draw="t_debt"></span>
+    </header>
 
     <div class="sec"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><h2 id="alerts-h">דורש טיפול</h2></div>
     <div class="alerts" id="alerts" data-source="alerts" data-draw="alerts"></div>
@@ -187,9 +196,15 @@
 
   <section id="loans" data-tabpanel hidden>
     <div class="card" id="c-loans" data-embeddable>
-      <div class="ttl">יתרה מול הסכום המקורי</div>
-      <div class="legend"><span><i class="sw" style="background:var(--mortgage)"></i>יתרה</span><span><i class="sw" style="background:var(--cds-chart-muted)"></i>סכום מקורי</span></div>
-      <div class="chart" data-source="loans" data-draw="loanchart"></div>
+      <div class="kh"><span class="ic c-mortgage"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/></svg></span><div><div class="ttl">איך החוב יורד</div><div class="kl">יתרת כל ההלוואות והמשכנתא לפי חודש, מהיום ועד הסוף. תחזית לפי הריבית והתשלום של היום.</div></div></div>
+      <div class="ln-sum" data-draw="ln_sum"></div>
+      <div class="legend" data-draw="ln_legend"></div>
+      <div class="chart" data-draw="ln_chart" style="min-height:280px"></div>
+      <div class="note" data-draw="ln_note"></div>
+    </div>
+    <div class="card" id="c-rates" data-embeddable style="margin-top:var(--cds-gap-md)">
+      <div class="ttl">הריבית על כל הלוואה</div>
+      <div class="rt-list" data-draw="ln_rates"></div>
     </div>
     <div class="sec"><span class="ic sm c-mortgage"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/></svg></span><h2 id="loans-table-h">כל ההלוואות</h2></div>
     <div class="tw"><table data-source="loans" data-row-key="name" id="loans-table">
@@ -254,15 +269,15 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/update.js?v=22"></script>
-<script src="js/config.js?v=22"></script>
-<script src="js/dash.js?v=22"></script>
-<script src="js/tabs.js?v=22"></script>
-<script src="js/dashboard.js?v=22"></script>
-<script src="js/income.js?v=22"></script>
-<script src="js/expenses.js?v=22"></script>
-<script src="js/ui.js?v=22"></script>
-<script src="js/auth.js?v=22"></script>
+<script src="js/update.js?v=24"></script>
+<script src="js/config.js?v=24"></script>
+<script src="js/dash.js?v=24"></script>
+<script src="js/tabs.js?v=24"></script>
+<script src="js/dashboard.js?v=24"></script>
+<script src="js/income.js?v=24"></script>
+<script src="js/expenses.js?v=24"></script>
+<script src="js/ui.js?v=24"></script>
+<script src="js/auth.js?v=24"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

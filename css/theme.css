@@ -486,3 +486,45 @@ body.sheet-open{overflow:hidden}
 .fm .chart .inclab text{font-size:11.5px;font-weight:600;fill:var(--money)}
 .fm .chart .inclab rect{fill:var(--surface);opacity:.92}
 @media (min-width:1200px){ .fm #overview>#c-month{margin-top:0} }
+
+/* ===== הלוואות: גרף יתרות וריביות ===== */
+.fm .ln-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.fm .ln-sum div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--paper)}
+.fm .ln-sum span{font-size:12.5px;color:var(--muted)}
+.fm .ln-sum b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fm #c-loans .chart text.ax{font-size:11px;fill:var(--muted)}
+.fm .rt-list{display:grid;margin-top:8px}
+.fm .rt-h{font-size:13px;color:var(--muted);margin:12px 0 2px}
+.fm .rt-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.fm .rt-n{display:flex;flex-direction:column;min-width:0}
+.fm .rt-n b{font-weight:500;font-size:15px}
+.fm .rt-n small,.fm .rt-v small{font-size:12.5px;color:var(--muted)}
+.fm .rt-v{display:flex;flex-direction:column;align-items:flex-end;text-align:end}
+.fm .rt-v b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (max-width:480px){ .fm .ln-sum b{font-size:15px} .fm .ln-sum div{padding:8px} }
+
+/* ===== סקירה: בלוקים אחידים, פירוט בלחיצה, חסכונות לפי סוג ===== */
+.fm .more-d{margin-top:12px;border-top:1px solid var(--line)}
+.fm .more-d>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 2px;cursor:pointer;color:var(--money);font-weight:600;font-size:14.5px;min-height:44px}
+.fm .more-d>summary::-webkit-details-marker{display:none}
+.fm .more-d>summary .chev{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .15s;flex:none}
+.fm .more-d[open]>summary .chev{transform:rotate(-135deg);margin-top:4px}
+.fm .more-d>summary:focus-visible{outline:2px solid var(--money);outline-offset:2px;border-radius:8px}
+.fm #overview>.hero{margin-top:var(--cds-gap-md);padding:20px 0 8px;border-top:1px solid var(--line)}
+.fm #c-month{margin-top:var(--cds-gap-md)}
+.fm .wtypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.fm .wt{padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.fm .wt-top{display:flex;flex-direction:column;gap:2px}
+.fm .wt-n{font-size:13px;color:var(--muted)}
+.fm .wt-v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fm .wt-ch{display:flex;gap:6px;align-items:baseline;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.fm .wt-ch span,.fm .wt-ch small{direction:ltr;unicode-bidi:isolate}
+.fm .wt-ch small{font-weight:500}
+.fm .wt-ch.up{color:var(--money)} .fm .wt-ch.down{color:var(--bad)}
+.fm .wt-spark{width:100%;height:34px;direction:ltr}
+.fm .wt-m{font-size:11.5px;color:var(--muted)}
+.fm .debt-chg{font-size:12.5px;font-weight:500;margin-top:2px}
+.fm .debt-chg.down{color:var(--money)} .fm .debt-chg.up{color:var(--bad)}
+@media (max-width:520px){ .fm .wtypes{grid-template-columns:1fr;gap:8px} .fm .wt{display:grid;grid-template-columns:1fr 110px;grid-template-areas:"top spark" "ch spark" "m m";column-gap:12px;row-gap:2px;align-items:center;padding:10px 12px} .fm .wt-top{grid-area:top} .fm .wt-ch{grid-area:ch} .fm .wt-spark{grid-area:spark} .fm .wt-m{grid-area:m} }
+@media (min-width:900px){ .fm .hero>.wtypes{grid-column:1 / -1;grid-row:auto} }
+@media (min-width:1200px){ .fm #overview>.hero{grid-column:1 / -1;margin-top:0} .fm #overview>#c-month,.fm #overview>#c-flow{align-self:stretch} }

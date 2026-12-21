@@ -334,7 +334,7 @@ dash.draw('flowwhy',ul=>{const s=dash.data('cashflow'); ul.replaceChildren(); if
     body.append(t,dd);li.append(icon,body);ul.append(li);}));
   if(!ul.children.length){const li=document.createElement('li');li.textContent='אין שינויים';ul.append(li);}});
 dash.draw('spendchart',el=>{const s=dash.data('spending'); if(failMsg(el,s,'ההוצאות'))return;
-  stackedMonths(el,s.data,['card_9726','card_7446'],[css('--spend'),css('--life')],['כרטיס 9726','כרטיס 7446'],{aria:'חיובים בכרטיסי מקס לפי חודש',showMax:true,H:250});});
+  stackedMonths(el,s.data,['card_9726','card_7446'],[css('--spend'),css('--life')],['כרטיס 9726 (דניאל)','כרטיס 7446 (ג׳והנה)'],{aria:'חיובים בכרטיסי מקס לפי חודש',showMax:true,H:250});});
 
 dash.draw('catlist',el=>{const s=dash.data('spendcat'); el.replaceChildren(); if(failMsg(el,s,'הקטגוריות'))return;
   const rowsd=s.data.filter(r=>+r.monthly_avg>=100).slice(0,12), max=d3.max(rowsd,r=>+r.monthly_avg)||1;

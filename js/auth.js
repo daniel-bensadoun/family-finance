@@ -39,6 +39,37 @@
     });
   }
 
+  async function loadData() {
+    const qs = cfg.datasets.map(n => 'ranges=' + encodeURIComponent(n)).join('&');
+    const res = await api('https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId +
+      '/values:batchGet?' + qs + '&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING');
+    const rows = {};
+    (res.valueRanges || []).forEach((vr, i) => { rows[cfg.datasets[i]] = toRows(vr.values); });
+    dash.load(rows);
+  }
+
+  let toastTimer = null;
+  function toast(text) {
+    const t = $('toast'); t.textContent = text; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  async function refresh() {
+    const b = $('refresh');
+    if (b.disabled) return;
+    b.disabled = true; b.classList.add('busy');
+    try {
+      await loadData();
+      const now = new Date();
+      toast('הנתונים עודכנו (' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ')');
+    } catch (e) {
+      if (e.status === 401) { signOut('expired'); return; }
+      toast('לא הצלחתי לרענן. בדוק חיבור ונסה שוב.');
+    } finally {
+      b.disabled = false; b.classList.remove('busy');
+    }
+  }
+
   async function afterToken(resp) {
     if (resp.error) { busy(false); msg('הכניסה בוטלה או נכשלה. נסה שוב.', true); return; }
     if (!google.accounts.oauth2.hasGrantedAllScopes(resp, 'https://www.googleapis.com/auth/spreadsheets.readonly')) {
@@ -55,14 +86,9 @@
         return;
       }
       msg('טוען נתונים…');
-      const qs = cfg.datasets.map(n => 'ranges=' + encodeURIComponent(n)).join('&');
-      const res = await api('https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId +
-        '/values:batchGet?' + qs + '&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING');
-      const rows = {};
-      (res.valueRanges || []).forEach((vr, i) => { rows[cfg.datasets[i]] = toRows(vr.values); });
       $('who').textContent = me.email;
       show('app');
-      dash.load(rows);
+      try { await loadData(); } catch (err) { show('gate'); throw err; }
       const secs = Math.max(60, (+resp.expires_in || 3600) - 60);
       expiryTimer = setTimeout(() => signOut('expired'), secs * 1000);
     } catch (e) {
@@ -92,6 +118,7 @@
 
   $('signin').addEventListener('click', () => { if (!client) return; busy(true); msg(''); client.requestAccessToken(); });
   $('signout').addEventListener('click', () => signOut('1'));
+  $('refresh').addEventListener('click', refresh);
   show('gate');
   init();
 })();

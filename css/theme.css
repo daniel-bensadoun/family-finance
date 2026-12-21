@@ -299,12 +299,16 @@ body.sheet-open{overflow:hidden}
 .fm .al>div:not(.ic){flex:1;min-width:0}
 .fm .al:not(.open)::after{align-self:flex-start;margin-top:10px}
 
+/* לשונית מוסתרת תמיד מוסתרת, גם כשיש לה פריסת grid */
+.fm [data-tabpanel][hidden]{display:none!important}
+.fm #alerts-h,.fm .sec h2{scroll-margin-top:80px}
+
 /* ===== מסכים גדולים ===== */
 @media (min-width:900px){
   .fm .main{max-width:none;margin-inline-start:240px;margin-inline-end:0;
     padding:88px max(40px,calc((100vw - 240px - 1160px) / 2)) 64px}
   .fm .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:48px;align-items:end}
-  .fm .hero>.asof,.fm .hero>.hero-label,.fm .hero>.hero-total,.fm .hero>.split,.fm .hero>.split-legend{grid-column:1}
+  .fm .hero>.asof,.fm .hero>.hero-label,.fm .hero>.hero-total,.fm .hero>.split,.fm .hero>.hero-src,.fm .hero>.split-legend{grid-column:1}
   .fm .hero>.hero-facts{grid-column:2;grid-row:3 / span 3;margin-top:0;border-top:0;grid-template-columns:1fr;align-self:stretch}
   .fm .hero-facts>div{padding:12px 0;border-bottom:1px solid var(--line)}
   .fm .hero-facts>div+div{padding-inline-start:0;border-inline-start:0}
@@ -322,3 +326,6 @@ body.sheet-open{overflow:hidden}
   .fm .insgroups .inscards{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fm .contacts{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+.fm .hero-src{font-size:12.5px;color:var(--muted);margin-top:6px}
+.fm .hero-src:empty{display:none}

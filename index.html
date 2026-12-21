@@ -13,8 +13,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=8">
-<link rel="stylesheet" href="css/theme.css?v=8">
+<link rel="stylesheet" href="css/dashboard.css?v=10">
+<link rel="stylesheet" href="css/theme.css?v=10">
 </head>
 <body>
 <main id="gate">
@@ -44,17 +44,18 @@
 
   <div class="main">
   <header class="hero">
-    <div class="asof">מעודכן ל-21/12/2026</div>
+    <div class="asof" data-draw="asof_hero">—</div>
     <div class="hero-label">כל החסכונות שלכם</div>
     <div class="hero-total"><span data-source="totals" data-field="total" data-row="0" data-draw="t_total" class="dash-skeleton">—</span><small>₪</small></div>
     <div class="split" data-draw="herobar" aria-hidden="true"></div>
+    <div class="hero-src" data-note="n18"></div>
     <div class="split-legend">
       <div><i class="dot d1"></i>דניאל <b data-draw="k_daniel">—</b></div>
       <div><i class="dot d2"></i>ג׳והנה <b data-draw="k_johanna">—</b></div>
     </div>
     <div class="hero-facts">
-      <div><span>יתרת הלוואות</span><b><span data-draw="k_debt">—</span> ₪</b></div>
-      <div><span>הוצאות בכרטיסים בחודש</span><b><span data-draw="k_spend">—</span> ₪</b></div>
+      <div><span>יתרת הלוואות (משכנתא לפי הערכה)</span><b><span data-draw="k_debt">—</span> ₪</b></div>
+      <div><span>הוצאות בכרטיסי מקס בחודש</span><b><span data-draw="k_spend">—</span> ₪</b></div>
     </div>
     <a class="urgent" href="#alerts-h"><b data-draw="t_urgent">—</b> נושאים דחופים לטיפול</a>
     <span hidden data-draw="t_debt"></span>
@@ -192,8 +193,10 @@
 
   <section id="payments" data-tabpanel hidden>
     <div class="card" id="c-pay" data-embeddable>
-      <div class="ttl">יציאות קבועות בחודש לפי סוג</div>
-      <div class="chart" data-source="paycat" data-draw="paychart" style="min-height:140px"></div>
+      <div class="ttl">יציאות קבועות מהעו״ש החודש</div>
+      <div class="kl" data-draw="paymonth"></div>
+      <div class="chart" data-source="paycat" data-draw="paychart" style="min-height:90px"></div>
+      <div class="note" data-draw="paysave"></div>
     </div>
     <div class="sec"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h2 id="pay-table-h">פירוט</h2></div>
     <div class="tw"><table data-source="payments" data-row-key="item" id="pay-table">
@@ -214,13 +217,13 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/config.js?v=9"></script>
-<script src="js/dash.js?v=8"></script>
-<script src="js/tabs.js?v=8"></script>
-<script src="js/dashboard.js?v=8"></script>
-<script src="js/income.js?v=9"></script>
-<script src="js/ui.js?v=8"></script>
-<script src="js/auth.js?v=8"></script>
+<script src="js/config.js?v=10"></script>
+<script src="js/dash.js?v=10"></script>
+<script src="js/tabs.js?v=10"></script>
+<script src="js/dashboard.js?v=10"></script>
+<script src="js/income.js?v=10"></script>
+<script src="js/ui.js?v=10"></script>
+<script src="js/auth.js?v=10"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

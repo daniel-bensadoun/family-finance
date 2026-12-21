@@ -187,3 +187,40 @@
     box.append(bars, tbl);
   });
 })();
+
+// ===== תאריך עדכון, יציאות קבועות החודש =====
+(function () {
+  const nf = v => Math.round(v).toLocaleString('en-US');
+  const get = n => { const s = dash.data(n); return s.status === 'ok' ? s.data : null; };
+  const ym = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  const dmy = iso => { const [y, m, d] = String(iso).split('-'); return d && m && y ? d + '/' + m + '/' + y : iso; };
+
+  // "מעודכן ל-": התאריך האחרון ביומן השינויים
+  dash.draw('asof_hero', el => {
+    const c = get('changes'); if (!c) return;
+    const last = c.map(r => String(r.date || '')).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
+    el.textContent = last ? 'מעודכן ל-' + dmy(last) : '';
+  });
+
+  // יציאות קבועות מהעו״ש בחודש הנוכחי, לפי לוח התשלומים (בלי פוליסות שהסתיימו או שעוד לא התחילו)
+  dash.calc('paycat', { inputs: ['schedule'], title: 'יציאות קבועות החודש', description: 'תשלומים קבועים שפעילים בחודש הנוכחי, לפי סוג',
+    fn: (schedule) => {
+      const m = ym(new Date());
+      const act = schedule.filter(x => String(x.start) <= m && String(x.end) >= m);
+      const by = { loans: 'הלוואות', insurance: 'ביטוח' }, out = {};
+      act.forEach(x => { const k = by[x.group] || x.group; out[k] = (out[k] || 0) + (+x.monthly || 0); });
+      return Object.entries(out).map(([category, monthly]) => ({ category, monthly: Math.round(monthly) }));
+    } });
+  dash.draw('paymonth', el => {
+    const s = dash.data('paycat'); if (s.status !== 'ok') return;
+    const tot = s.data.reduce((a, r) => a + r.monthly, 0);
+    const d = new Date(); const names = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+    el.textContent = 'סה״כ ' + nf(tot) + ' ₪ ב' + names[d.getMonth()] + ' ' + d.getFullYear() + '. ביטוח שנתי מחולק ל-12.';
+  });
+  dash.draw('paysave', el => {
+    const p = get('payments'), slip = get('payslip'); if (!p) return;
+    const sav = p.filter(r => r.category === 'חיסכון').reduce((a, r) => a + (+r.monthly || 0), 0);
+    const emp = slip ? slip.filter(r => r.kind === 'employer').reduce((a, r) => a + (+r.amount || 0), 0) : 0;
+    el.textContent = sav ? 'לא כולל הפקדות לפנסיה ולהשתלמות (' + nf(sav) + ' ₪ בחודש' + (emp ? ', מתוכם ' + nf(emp) + ' ₪ מהמעסיק' : '') + '). הן יורדות מהשכר, לא מהעו״ש.' : '';
+  });
+})();

@@ -13,8 +13,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=4">
-<link rel="stylesheet" href="css/theme.css?v=4">
+<link rel="stylesheet" href="css/dashboard.css?v=5">
+<link rel="stylesheet" href="css/theme.css?v=5">
 </head>
 <body>
 <main id="gate">
@@ -27,7 +27,8 @@
   </div>
 </main>
 <div id="app" hidden>
-  <div class="topbar"><span class="who" id="who"></span><button id="signout" type="button">יציאה</button></div>
+  <div class="topbar"><span class="who" id="who"></span><div class="actions"><button id="refresh" type="button" aria-label="רענון הנתונים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>רענון</span></button><button id="signout" type="button">יציאה</button></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="fm" lang="he" dir="rtl">
   <nav class="sidenav" role="tablist" aria-label="ניווט">
     <div class="brand">כספי המשפחה</div>
@@ -181,12 +182,12 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/config.js?v=4"></script>
-<script src="js/dash.js?v=4"></script>
-<script src="js/tabs.js?v=4"></script>
-<script src="js/dashboard.js?v=4"></script>
-<script src="js/ui.js?v=4"></script>
-<script src="js/auth.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/dash.js?v=5"></script>
+<script src="js/tabs.js?v=5"></script>
+<script src="js/dashboard.js?v=5"></script>
+<script src="js/ui.js?v=5"></script>
+<script src="js/auth.js?v=5"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

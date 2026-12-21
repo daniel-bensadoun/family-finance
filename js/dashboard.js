@@ -55,14 +55,14 @@ dash.calc('totals',{inputs:['savings','loans','payments','alerts'],title:'סיכ
   }});
 dash.calc('paycat',{inputs:['payments'],title:'תשלומים לפי סוג',description:'סכום התשלומים החודשיים בכל סוג',
   fn:(payments)=>d3.rollups(payments.filter(r=>r.monthly!=null),v=>Math.round(d3.sum(v,r=>+r.monthly)),r=>r.category).map(([category,monthly])=>({category,monthly}))});
-dash.calc('cashflow',{inputs:['schedule'],title:'תשלום חודשי לפי חודש',description:'לכל חודש מיולי 2026 עד דצמבר 2027: סכום כל התשלומים הקבועים שפעילים באותו חודש, מחולק להלוואות ולביטוחים, ומה השתנה לעומת החודש הקודם (תשלום שנגמר, נוסף או עבר לחברה אחרת). מינואר 2027 – תחזית.',
+dash.calc('cashflow',{inputs:['schedule'],title:'תשלום חודשי לפי חודש',description:'לכל חודש מיולי 2026 עד דצמבר 2027: סכום כל התשלומים הקבועים שפעילים באותו חודש, מחולק להלוואות, לביטוחים ולחשבונות קבועים (ארנונה, ועד בית, חשמל, מים, גז, תקשורת, חוגים, רכב), ומה השתנה לעומת החודש הקודם (תשלום שנגמר, נוסף או עבר לחברה אחרת). מינואר 2027 – תחזית.',
   fn:(schedule)=>{
     const months=[]; for(let y=2026,m=7;y<2027||(y===2027&&m<=12);){months.push(y+'-'+String(m).padStart(2,'0')); m++; if(m>12){m=1;y++;}}
     const split=t=>{const i=t.indexOf(' – ');return i<0?[t,'']:[t.slice(0,i),t.slice(i+3).replace(/\s*\(.*\)\s*/,'')];};
     let prev=null;
     return months.map(month=>{
       const act=schedule.filter(s=>s.start<=month&&s.end>=month);
-      const loans=d3.sum(act.filter(s=>s.group==='loans'),s=>+s.monthly), insurance=d3.sum(act.filter(s=>s.group==='insurance'),s=>+s.monthly);
+      const loans=d3.sum(act.filter(s=>s.group==='loans'),s=>+s.monthly), insurance=d3.sum(act.filter(s=>s.group==='insurance'),s=>+s.monthly), bills=d3.sum(act.filter(s=>s.group==='bills'),s=>+s.monthly);
       const why=[];
       if(prev){
         const gone=prev.filter(s=>!act.includes(s)), added=act.filter(s=>!prev.includes(s));
@@ -75,7 +75,7 @@ dash.calc('cashflow',{inputs:['schedule'],title:'תשלום חודשי לפי ח
           why.push({text,delta,short:split((g[0]||a[0]).item)[0]});});
       }
       prev=act;
-      return {month,loans,insurance,total:loans+insurance,forecast:month>'2026-12',why};});
+      return {month,loans,insurance,bills,total:loans+insurance+bills,forecast:month>'2026-12',why};});
   }});
 dash.calc('cashsum',{inputs:['cashflow'],title:'לפני ואחרי',description:'התשלום החודשי בנובמבר 2026 (לפני השינויים), בדצמבר 2026, בינואר 2027 (אחרי השינויים) והחיסכון',
   fn:(cashflow)=>{const g=m=>(cashflow.find(r=>r.month===m)||{}).total||0;
@@ -206,7 +206,7 @@ function stepChart(el,data,opts){
     svg.append('text').attr('x',x(i+0.5)).attr('y',H-bot+18).attr('text-anchor','middle').text(mlong(d.month));});
   const tip=tipper(el);
   data.forEach((d,i)=>svg.append('rect').attr('x',x(i)).attr('width',x(i+1)-x(i)).attr('y',top).attr('height',H-bot-top).attr('fill','transparent')
-    .on('pointermove',ev=>showTip(el,tip,ev,mlong(d.month)+(d.forecast?' (תחזית)':'')+'\nסה״כ: '+fmNum(d.total)+' ₪\nמשכנתא והלוואות: '+fmNum(d.loans)+' ₪\nביטוחים: '+fmNum(d.insurance)+' ₪'))
+    .on('pointermove',ev=>showTip(el,tip,ev,mlong(d.month)+(d.forecast?' (תחזית)':'')+'\nסה״כ: '+fmNum(d.total)+' ₪\nמשכנתא והלוואות: '+fmNum(d.loans)+' ₪\nביטוחים: '+fmNum(d.insurance)+' ₪\nחשבונות ומנויים: '+fmNum(d.bills)+' ₪'))
     .on('pointerleave',()=>tip.hidden=true));
   el.append(tip);
 }

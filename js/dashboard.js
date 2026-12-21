@@ -374,7 +374,7 @@ dash.draw('paychart',el=>{const s=dash.data('paycat'); if(failMsg(el,s,'התשל
   const cc={'הלוואות':'--mortgage','ביטוח':'--health','חיסכון':'--savings'};
   hbars(el,s.data.slice().sort((a,b)=>b.monthly-a.monthly),d=>d.category,[{key:'monthly',name:'בחודש',color:d=>css(cc[d.category]||'--doc')}],{aria:'תשלומים חודשיים לפי סוג',fmt:v=>fmNum(v)+' ₪',fmtShort:v=>fmNum(v)+' ₪',values:true,rowH:36,valW:80});});
 
-dash.draw('mix',el=>{const s=dash.data('mix'); if(failMsg(el,s,'פיזור ההשקעות'))return;
+dash.draw('mix_svg_unused',el=>{const s=dash.data('mix'); if(failMsg(el,s,'פיזור ההשקעות'))return;
   el.replaceChildren(); const W=el.clientWidth||320; const owners=['דניאל','ג׳והנה']; const assets=[...new Set(s.data.map(d=>d.asset))];
   const pal=['--savings','--car','--life','--home','--health','--mortgage','--loan','--spend','--doc'].map(css);
   const col=d3.scaleOrdinal(assets,pal); const H=owners.length*44+20+Math.ceil(assets.length/3)*20;

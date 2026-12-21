@@ -143,3 +143,47 @@
     });
   });
 })();
+
+// ===== במה הכסף מושקע: פסים + טבלה, ב-HTML (במקום ה-SVG הישן) =====
+(function () {
+  const PAL = ['--savings', '--car', '--life', '--home', '--health', '--mortgage', '--loan', '--spend', '--doc'];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  dash.draw('mix', box => {
+    const s = dash.data('mix'); box.replaceChildren(); box.classList.add('mix');
+    if (s.status !== 'ok') { box.textContent = s.status === 'error' ? 'לא ניתן לטעון' : '—'; return; }
+    const owners = [...new Set(s.data.map(d => d.owner))];
+    const assets = [...new Set(s.data.map(d => d.asset))];
+    // סדר הנכסים: לפי האחוז הכולל, מהגדול לקטן
+    const tot = a => s.data.filter(d => d.asset === a).reduce((x, d) => x + Math.max(0, +d.pct), 0);
+    assets.sort((a, b) => tot(b) - tot(a));
+    const color = a => 'var(' + PAL[assets.indexOf(a) % PAL.length] + ')';
+    const pct = (o, a) => { const r = s.data.find(d => d.owner === o && d.asset === a); return r ? +r.pct : null; };
+
+    const bars = el('div', 'mix-bars');
+    owners.forEach(o => {
+      const row = el('div', 'mix-row');
+      row.append(el('div', 'mix-name', o));
+      const bar = el('div', 'mix-bar');
+      assets.forEach(a => {
+        const p = pct(o, a); if (!(p > 0)) return;
+        const seg = el('i'); seg.style.flexGrow = p; seg.style.background = color(a); seg.title = a + ': ' + p + '%';
+        if (p >= 9) seg.textContent = p + '%';
+        bar.append(seg);
+      });
+      row.append(bar); bars.append(row);
+    });
+
+    const tbl = el('table', 'mix-table');
+    const thead = el('thead'); const hr = el('tr'); hr.append(el('th', null, 'סוג נכס'));
+    owners.forEach(o => hr.append(el('th', 'num', o))); thead.append(hr); tbl.append(thead);
+    const tb = el('tbody');
+    assets.forEach(a => {
+      const tr = el('tr'); const name = el('td'); const sw = el('span', 'sw'); sw.style.background = color(a);
+      name.append(sw, document.createTextNode(a)); tr.append(name);
+      owners.forEach(o => { const p = pct(o, a); tr.append(el('td', 'num' + (p < 0 ? ' neg' : ''), p == null ? '—' : p + '%')); });
+      tb.append(tr);
+    });
+    tbl.append(tb);
+    box.append(bars, tbl);
+  });
+})();

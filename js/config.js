@@ -10,5 +10,5 @@ window.APP_CONFIG = {
   // לשוניות הגיליון שהדאשבורד קורא
   datasets: ['alerts','savings','invgain','invseries','fundmap','mix','tracks','loans','payments',
              'schedule','insurance','overlaps','spending','spendcat','merchants','changes','contacts','notes',
-             'odstatus','odtiers','odinterest']
+             'odstatus','odtiers','odinterest','income','payslip']
 };

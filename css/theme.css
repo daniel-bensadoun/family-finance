@@ -1,0 +1,56 @@
+:root{
+  --font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Rubik","Assistant","Heebo",Roboto,Arial,sans-serif;
+  --font-anthropic-serif:"Frank Ruhl Libre","David Libre","Times New Roman",Georgia,serif;
+  --color-bg:#faf9f5;--color-panel:#ffffff;--color-fg:#1f1e1d;--color-fg-muted:#6b6862;--color-border-line:#e6e3da;
+  --color-ok:#2f9466;--color-warn:#c98a12;--color-bad:#c64545;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-gap-xl:32px;--cds-pad-lg:18px;--cds-radius:8px;
+  --cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:17px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+  --cds-chart-grid:#ecebe6;--cds-chart-axis:#8a877f;--cds-chart-muted:#b9b5ab;--cds-text-secondary:#6b6862;
+  --cds-surface-popover:#ffffff;--cds-border:#e0ddd3;--cds-shadow-popover:0 6px 24px rgba(0,0,0,.12);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --color-bg:#1d1c1a;--color-panel:#262523;--color-fg:#f0eee8;--color-fg-muted:#a8a49b;--color-border-line:#3a3835;
+  --cds-chart-grid:#34322f;--cds-chart-axis:#8f8b82;--cds-chart-muted:#5d5a54;--cds-text-secondary:#a8a49b;
+  --cds-surface-popover:#2e2d2a;--cds-border:#45423e;--cds-shadow-popover:0 6px 24px rgba(0,0,0,.5);
+}}
+*{-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#app{max-width:1180px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;color:var(--color-fg-muted);direction:rtl}
+.topbar button{font:inherit;background:none;border:1px solid var(--color-border-line);color:var(--color-fg);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.topbar .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* מסך כניסה */
+#gate{min-height:calc(100dvh - 60px);display:flex;align-items:center;justify-content:center;direction:rtl}
+#gate[hidden],#app[hidden]{display:none}
+.gate-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:18px;padding:32px 24px;max-width:380px;width:100%;text-align:center}
+.gate-card .lock{width:52px;height:52px;border-radius:14px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,#1c9a94 14%,transparent);color:#1c9a94}
+.gate-card .lock svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gate-card h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;margin:0 0 6px}
+.gate-card p{color:var(--color-fg-muted);font-size:14px;line-height:1.6;margin:0 0 20px}
+#signin{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;font:inherit;font-size:16px;font-weight:600;
+  background:var(--color-fg);color:var(--color-bg);border:0;border-radius:12px;cursor:pointer}
+#signin:disabled{opacity:.55;cursor:default}
+#signin.busy::after{content:"";width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#gate-msg{min-height:22px;margin-top:14px;font-size:14px;color:var(--color-fg-muted)}
+#gate-msg.err{color:var(--color-bad)}
+
+/* מובייל */
+@media (max-width:640px){
+  :root{--cds-font-size-title:24px;--cds-pad-lg:14px;--cds-gap-lg:16px;--cds-gap-md:10px}
+  .fm .hero{flex-direction:column;align-items:flex-start}
+  .fm h1{font-size:26px!important}
+  .fm .kpis{grid-template-columns:1fr 1fr!important}
+  .fm .tabs{position:sticky;top:0;z-index:5;margin-inline:-14px;border-radius:0;border-inline:0;padding:6px 10px}
+  .fm .tab{padding:10px 12px;min-height:44px}
+  .fm .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .fm table{font-size:13px}
+  .fm .tw table{min-width:600px}
+}
+@media (max-width:380px){.fm .kpis{grid-template-columns:1fr!important}}
+@media print{#gate,.topbar{display:none}}
+.dash-skeleton{opacity:.5}

@@ -524,12 +524,170 @@
       const leg = el('div', 'bg-leg'); leg.append(el('span', null, 'הקו: ' + nf(x.budget) + ' ₪ שנשארים אחרי הקבועות'), el('span', null, (days - today) + ' ימים לסוף החודש'));
       const why = el('div', 'cm-why', 'הכנסה קבועה ' + nf(x.income) + ' ₪ פחות תשלומים קבועים ' + nf(x.fixed) + ' ₪ = ' + nf(x.budget) + ' ₪ להוצאות המשתנות.');
       const res = el('div', 'cm-res ' + (x.spent > x.budget ? 'neg' : 'pos'), x.spent > x.budget ? 'כבר ' + nf(x.spent - x.budget) + ' ₪ מעבר למה שנשאר החודש' : 'נשארו ' + nf(x.budget - x.spent) + ' ₪ עד סוף החודש');
-      box.append(bar, leg, res, why);
+      box.append(bar, leg, res);
+      box.append(why);
     }
-    const list = el('div', 'cm-cats'); list.append(el('div', 'var-h', 'על מה'));
-    [...x.by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).forEach(([k, v]) => {
+  });
+  dash.draw('cm_cats', box => {
+    box.replaceChildren(); const x = prep(); if (!x) return;
+    const list = el('div', 'cm-cats');
+    [...x.by.entries()].sort((a, b) => b[1] - a[1]).forEach(([k, v]) => {
       const r = el('div', 'var-row'); r.append(el('span', null, k), el('b', null, nf(v) + ' ₪')); list.append(r);
     });
     box.append(list);
   });
+})();
+
+// ===== הלוואות: איך החוב יורד, והריבית של כל הלוואה =====
+(function () {
+  const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const css = n => getComputedStyle(document.querySelector('.fm') || document.documentElement).getPropertyValue(n).trim();
+  const ym = d => String(d || '').slice(0, 7);
+  const addM = (m, k) => { let [y, mm] = m.split('-').map(Number); mm += k; y += Math.floor((mm - 1) / 12); mm = ((mm - 1) % 12 + 12) % 12 + 1; return y + '-' + String(mm).padStart(2, '0'); };
+  const diffM = (a, b) => { const [ya, ma] = a.split('-').map(Number), [yb, mb] = b.split('-').map(Number); return (yb - ya) * 12 + mb - ma; };
+  const MON = ['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'];
+  const mlabel = m => MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+  const pct = v => (+v).toFixed(2).replace(/\.?0+$/, '') + '%';
+  function implied(P, pay, n) { // ריבית שנתית שמתאימה ליתרה, לתשלום ולמספר החודשים
+    let lo = 0, hi = 0.5;
+    for (let i = 0; i < 80; i++) { const r = (lo + hi) / 2, m = r / 12, b = P * Math.pow(1 + m, n) - pay * (Math.pow(1 + m, n) - 1) / m; if (b > 0) hi = r; else lo = r; }
+    return (lo + hi) / 2 * 100;
+  }
+  function annuity(bal, pay, rate, start, end) {
+    const out = new Map(); let b = +bal, m = start; const n = diffM(start, end);
+    const r = (rate != null ? rate : implied(b, pay, Math.max(1, n))) / 100 / 12;
+    for (let i = 0; i <= n && b > 0.5; i++) { out.set(m, b); b = b * (1 + r) - pay; m = addM(m, 1); }
+    return out;
+  }
+  function model() {
+    const L = dash.data('loans'), T = dash.data('mtracks');
+    if (L.status !== 'ok') return null;
+    const loans = L.data.filter(l => l.kind !== 'skip' && +l.balance > 0);
+    const start = loans.map(l => ym(l.asof)).sort().pop() || '2026-12';
+    const tracks = T.status === 'ok' ? T.data.filter(t => +t.balance > 0) : [];
+    const series = []; let estMortgage = null;
+    loans.forEach(l => {
+      const end = ym(l.end); let pts;
+      if (l.kind === 'balloon') { pts = new Map(); for (let m = start; m <= end; m = addM(m, 1)) pts.set(m, m < end ? +l.balance : 0); }
+      else if (/משכנתא/.test(l.name) && tracks.length) {
+        pts = new Map(); tracks.forEach(t => annuity(t.balance, +t.monthly, t.rate != null && t.rate !== '' ? +String(t.rate).replace('%', '') : null, start, ym(t.end) || end).forEach((v, m) => pts.set(m, (pts.get(m) || 0) + v)));
+      } else {
+        const rate = l.rate_num != null && l.rate_num !== '' ? +l.rate_num : null;
+        if (rate == null) estMortgage = implied(+l.balance, +l.monthly, Math.max(1, diffM(start, end)));
+        pts = annuity(l.balance, +l.monthly, rate, start, end);
+      }
+      series.push({ name: l.name.replace(' – לאומי למשכנתאות', ' (לאומי)'), l, pts, end });
+    });
+    const last = series.map(s => s.end).sort().pop();
+    const months = []; for (let m = start; m <= last; m = addM(m, 1)) months.push(m);
+    return { start, months, series, tracks, estMortgage };
+  }
+  window.__loanModel = model;
+  const COLS = ['--mortgage', '--car', '--savings', '--loan', '--life'];
+  dash.draw('ln_legend', box => {
+    box.replaceChildren(); const x = model(); if (!x) return;
+    x.series.forEach((s, i) => { const sp = el('span'); const sw = el('i', 'sw'); sw.style.background = 'var(' + COLS[i % COLS.length] + ')'; sp.append(sw, document.createTextNode(s.name)); box.append(sp); });
+  });
+  dash.draw('ln_sum', box => {
+    box.replaceChildren(); const x = model(); if (!x) return;
+    const tot = m => x.series.reduce((a, s) => a + (s.pts.get(m) || 0), 0);
+    const now = tot(x.start), y5 = tot(addM(x.start, 60)), free = x.months.slice().reverse().find(m => tot(m) > 0.5);
+    [['היום', nf(now) + ' ₪'], ['בעוד 5 שנים', nf(y5) + ' ₪'], ['בלי חובות', free ? mlabel(addM(free, 1)) : '—']].forEach(([k, v]) => { const d = el('div'); d.append(el('span', null, k), el('b', null, v)); box.append(d); });
+  });
+  dash.draw('ln_chart', box => {
+    box.replaceChildren(); const x = model(); if (!x) { box.textContent = '—'; return; }
+    const W = box.clientWidth || 340, small = W < 560, H = small ? 240 : 290, top = 14, bot = 28, left = small ? 8 : 52, right = 8;
+    const data = x.months.map(m => { const o = { m, d: new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1) }; x.series.forEach((s, i) => o['s' + i] = s.pts.get(m) || 0); return o; });
+    const keys = x.series.map((s, i) => 's' + i);
+    const stack = d3.stack().keys(keys)(data);
+    const xs = d3.scaleTime().domain(d3.extent(data, d => d.d)).range([left, W - right]);
+    const ys = d3.scaleLinear().domain([0, d3.max(stack[stack.length - 1], d => d[1]) * 1.05 || 1]).range([H - bot, top]);
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'יתרת ההלוואות לאורך זמן').style('direction', 'ltr');
+    ys.ticks(4).slice(1).forEach(t => { svg.append('line').attr('x1', left).attr('x2', W - right).attr('y1', ys(t)).attr('y2', ys(t)).style('stroke', 'var(--cds-chart-grid)'); if (!small) svg.append('text').attr('class', 'ax').attr('x', left - 6).attr('y', ys(t) + 4).attr('text-anchor', 'end').text(Math.round(t / 1000) + 'K'); });
+    const area = d3.area().x(d => xs(d.data.d)).y0(d => ys(d[0])).y1(d => ys(d[1])).curve(d3.curveStepAfter);
+    stack.forEach((s, i) => svg.append('path').attr('d', area(s)).style('fill', css(COLS[i % COLS.length])).style('opacity', .85));
+    xs.ticks(small ? 5 : 9).forEach(t => svg.append('text').attr('class', 'ax').attr('x', xs(t)).attr('y', H - bot + 16).attr('text-anchor', 'middle').text(t.getFullYear()));
+    svg.append('line').attr('x1', left).attr('x2', W - right).attr('y1', ys(0)).attr('y2', ys(0)).style('stroke', 'var(--cds-chart-axis)');
+    const tot0 = d3.sum(keys, k => data[0][k]);
+    if (small) svg.append('text').attr('class', 'ax').attr('x', left + 2).attr('y', ys(tot0) - 6).text(nf(tot0) + ' ₪');
+    const tip = el('div', 'tip'); tip.hidden = true; box.append(tip);
+    const guide = svg.append('line').attr('y1', top).attr('y2', H - bot).style('stroke', 'var(--ink)').style('opacity', 0);
+    svg.append('rect').attr('x', left).attr('y', top).attr('width', W - left - right).attr('height', H - top - bot).attr('fill', 'transparent')
+      .on('pointermove', ev => {
+        const [px] = d3.pointer(ev); const dt = xs.invert(px); const i = Math.max(0, Math.min(data.length - 1, d3.bisector(d => d.d).center(data, dt))); const d = data[i];
+        guide.attr('x1', xs(d.d)).attr('x2', xs(d.d)).style('opacity', .35);
+        tip.textContent = mlabel(d.m) + '\nסה״כ: ' + nf(d3.sum(keys, k => d[k])) + ' ₪' + x.series.map((s, j) => d['s' + j] > 0.5 ? '\n' + s.name + ': ' + nf(d['s' + j]) + ' ₪' : '').join('');
+        tip.hidden = false; const r = box.getBoundingClientRect();
+        tip.style.left = Math.min(Math.max(8, ev.clientX - r.left + 12), Math.max(8, r.width - 230)) + 'px'; tip.style.top = Math.max(0, ev.clientY - r.top - 30) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; guide.style('opacity', 0); });
+  });
+  dash.draw('ln_note', box => {
+    const x = model(); if (!x) { box.textContent = ''; return; }
+    const parts = [];
+    if (!x.tracks.length && x.estMortgage != null) parts.push('המשכנתא מחושבת כרגע כהלוואה אחת בריבית ממוצעת משוערת של כ-' + x.estMortgage.toFixed(1) + '%, לפי היתרה והתשלום. כשמסלולי המשכנתא מלאומי ייכנסו לגיליון, החישוב יהיה לפי כל מסלול.');
+    parts.push('לא כולל הצמדה למדד ושינויי ריבית עתידיים. משכנתא של אמא לא כלולה.');
+    const b = x.series.find(s => s.l.kind === 'balloon'); if (b) parts.push(b.name + ': הלוואת בלון, כל חודש משלמים רק ריבית והקרן (' + nf(b.l.balance) + ' ₪) נפרעת בבת אחת ב-' + mlabel(ym(b.l.end)) + '.');
+    box.textContent = parts.join(' ');
+  });
+  dash.draw('ln_rates', box => {
+    box.replaceChildren(); const x = model(); if (!x) return;
+    const row = (name, sub, rate, rsub) => { const r = el('div', 'rt-row'); const a = el('div', 'rt-n'); a.append(el('b', null, name), el('small', null, sub)); const b = el('div', 'rt-v'); b.append(el('b', null, rate), el('small', null, rsub || '')); r.append(a, b); box.append(r); };
+    x.series.forEach(s => {
+      const l = s.l, sub = 'יתרה ' + nf(l.balance) + ' ₪ · ' + nf(l.monthly) + ' ₪ בחודש · עד ' + mlabel(ym(l.end));
+      if (/משכנתא/.test(l.name)) {
+        if (x.tracks.length) {
+          box.append(el('div', 'rt-h', l.name));
+          x.tracks.forEach(t => row(t.name, 'יתרה ' + nf(t.balance) + ' ₪' + (t.monthly ? ' · ' + nf(t.monthly) + ' ₪ בחודש' : '') + (t.end ? ' · עד ' + mlabel(ym(t.end)) : ''), t.rate != null && t.rate !== '' ? pct(String(t.rate).replace('%', '')) : '—', [t.rate_type, t.linkage].filter(Boolean).join(' · ')));
+        } else row(l.name, sub, (x.estMortgage || 0).toFixed(1) + '%', 'ממוצע משוער · המסלולים יתעדכנו מלאומי');
+      } else row(l.name, sub, l.rate_num != null && l.rate_num !== '' ? pct(l.rate_num) : (l.rate || '—'), [String(l.rate || '').replace(/^[\d.]+%\s*/, ''), l.linkage, l.kind === 'balloon' ? 'בלון' : ''].filter(Boolean).join(' · '));
+    });
+  });
+})();
+
+// ===== סקירה: פירוק החסכונות לפי סוג, ושינוי ביתרת ההלוואות =====
+(function () {
+  const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const MON = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const TYPES = [['pension', 'פנסיה', '--savings'], ['hish', 'קרנות השתלמות', '--car'], ['gemel', 'קופות גמל', '--life']];
+  function spark(vals, col) {
+    const W = 120, H = 34, ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'wt-spark'); svg.setAttribute('aria-hidden', 'true');
+    const mn = Math.min(...vals), mx = Math.max(...vals), sx = i => 2 + i * (W - 4) / Math.max(1, vals.length - 1), sy = v => H - 3 - (mx > mn ? (v - mn) / (mx - mn) : .5) * (H - 6);
+    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', vals.map((v, i) => (i ? 'L' : 'M') + sx(i).toFixed(1) + ' ' + sy(v).toFixed(1)).join(' '));
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(' + col + ')'); p.setAttribute('stroke-width', '2'); svg.append(p);
+    const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', sx(vals.length - 1)); c.setAttribute('cy', sy(vals[vals.length - 1])); c.setAttribute('r', 3); c.setAttribute('fill', 'var(' + col + ')'); svg.append(c);
+    return svg;
+  }
+  dash.draw('wtypes', box => {
+    box.replaceChildren(); const s = dash.data('invseries'); if (s.status !== 'ok' || s.data.length < 2) return;
+    const d = s.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));
+    const cur = d[d.length - 1], prev = d[d.length - 2], last12 = d.slice(-12);
+    TYPES.forEach(([k, name, col]) => {
+      if (cur[k] == null) return;
+      const v = +cur[k], dv = v - (+prev[k] || 0), pc = prev[k] ? dv / +prev[k] * 100 : 0;
+      const t = el('div', 'wt'); t.style.setProperty('--c', 'var(' + col + ')');
+      const top = el('div', 'wt-top'); top.append(el('span', 'wt-n', name), el('b', 'wt-v', nf(v) + ' ₪'));
+      const ch = el('div', 'wt-ch ' + (dv >= 0 ? 'up' : 'down')); ch.append(el('span', null, (dv >= 0 ? '▲ +' : '▼ −') + nf(dv) + ' ₪'), el('small', null, (dv >= 0 ? '+' : '−') + Math.abs(pc).toFixed(1) + '%'));
+      t.append(top, ch, spark(last12.map(r => +r[k] || 0), col), el('div', 'wt-m', 'לעומת ' + MON[+String(prev.month).slice(5, 7) - 1]));
+      box.append(t);
+    });
+  });
+  dash.draw('k_debt_chg', box => {
+    box.textContent = ''; const m = window.__loanModel && window.__loanModel(); if (!m) return;
+    let now = 0, before = 0;
+    m.series.forEach(s => {
+      const l = s.l, b = +l.balance, pay = +l.monthly || 0; now += b;
+      if (l.kind === 'balloon') { before += b; return; }
+      const r = (l.rate_num != null && l.rate_num !== '' ? +l.rate_num : (m.estMortgage || 0)) / 100 / 12;
+      before += (b + pay) / (1 + r);
+    });
+    if (!before) return;
+    const pc = (now - before) / before * 100;
+    box.textContent = (pc <= 0 ? '▼ ' : '▲ ') + Math.abs(pc).toFixed(2) + '% מהחודש הקודם (כ-' + nf(before - now) + ' ₪ קרן שנפרעה)';
+    box.className = 'debt-chg ' + (pc <= 0 ? 'down' : 'up');
+  });
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.more-d') && e.target.open) dash.render(); }, true);
 })();

@@ -4,7 +4,7 @@
   const css = n => getComputedStyle(document.querySelector('.fm') || document.documentElement).getPropertyValue(n).trim();
   const mlong = m => { const [yy, mm] = String(m).split('-'); return mm + '/' + yy.slice(2); };
   const KEYS = ['card', 'mortgage', 'mom_mortgage', 'loan', 'hesed', 'kupah', 'bankfees', 'smalltx'];
-  const NAMES = ['כרטיסי אשראי', 'המשכנתא שלנו (לאומי)', 'המשכנתא של אמא (טפחות)', 'הלוואת רכב', 'חסד ואמת', 'קופות חולים', 'ריבית ועמלות בנק', 'העברות קטנות ומזומן'];
+  const NAMES = ['כרטיסי אשראי', 'המשכנתא שלנו (לאומי)', 'המשכנתא של אמא (טפחות)', 'הלוואת רכב', 'מעון התאומים (חסד ואמת)', 'קופות חולים', 'ריבית ועמלות בנק', 'העברות קטנות ומזומן'];
   const COLS = ['--spend', '--loan', '--life', '--car', '--doc', '--health', '--bad', '--savings'];
   const FULL = m => m >= '2025-12' && m <= '2026-11';
   const total = d => d3.sum(KEYS, k => num(d[k]));

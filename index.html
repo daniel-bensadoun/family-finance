@@ -13,8 +13,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=5">
-<link rel="stylesheet" href="css/theme.css?v=5">
+<link rel="stylesheet" href="css/dashboard.css?v=7">
+<link rel="stylesheet" href="css/theme.css?v=7">
 </head>
 <body>
 <main id="gate">
@@ -74,6 +74,18 @@
       <div class="ttl" style="margin-top:var(--cds-gap-md);font-size:var(--cds-font-size-body)">ממה נובעים השינויים</div>
       <ul class="tl" data-source="cashflow" data-draw="flowwhy"></ul>
       <div class="note" data-note="n1"></div>
+    </div>
+
+    <div class="card odcard" id="c-od">
+      <div class="ttl">עלות המינוס בעו״ש</div>
+      <div class="kl" data-draw="od_asof"></div>
+      <div class="od-main" data-draw="od_main"></div>
+      <div class="od-bar" data-draw="od_bar" aria-hidden="true"></div>
+      <div class="od-tiers" data-draw="od_tiers"></div>
+      <div class="od-warn" data-draw="od_warn"></div>
+      <h3 class="od-h">ריבית שחויבה בכל רבעון</h3>
+      <div class="od-q" data-draw="od_q"></div>
+      <div class="note">לאומי מחייב את הריבית פעם ברבעון, בסוף הרבעון. הסכום החודשי הוא הערכה לפי המינוס היום והריבית הנומינלית של כל מדרג.</div>
     </div>
 
     <div class="sec"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><h2 id="alerts-h">דורש טיפול</h2></div>
@@ -182,12 +194,12 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/config.js?v=5"></script>
-<script src="js/dash.js?v=5"></script>
-<script src="js/tabs.js?v=5"></script>
-<script src="js/dashboard.js?v=5"></script>
-<script src="js/ui.js?v=5"></script>
-<script src="js/auth.js?v=5"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/dash.js?v=7"></script>
+<script src="js/tabs.js?v=7"></script>
+<script src="js/dashboard.js?v=7"></script>
+<script src="js/ui.js?v=7"></script>
+<script src="js/auth.js?v=7"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

@@ -77,3 +77,69 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('al')) { e.preventDefault(); e.target.classList.toggle('open'); }
   });
 })();
+
+// ===== עלות המינוס בעו״ש =====
+(function () {
+  const nf = v => Math.round(v).toLocaleString('en-US');
+  const get = n => { const s = dash.data(n); return s.status === 'ok' ? s.data : null; };
+  function monthlyCost(debt, tiers) {
+    return tiers.reduce((sum, t) => {
+      const from = +t.from || 0, to = t.to == null || t.to === '' ? Infinity : +t.to;
+      const part = Math.max(0, Math.min(debt, to) - from);
+      return sum + part * (+t.rate) / 100 / 12;
+    }, 0);
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  dash.draw('od_asof', box => { const st = get('odstatus'); box.textContent = st && st[0] ? [st[0].asof, st[0].expiry].filter(Boolean).join('. ') : ''; });
+
+  dash.draw('od_main', box => {
+    box.replaceChildren(); const st = get('odstatus'), tiers = get('odtiers'); if (!st || !st[0] || !tiers) return;
+    const debt = Math.max(0, -(+st[0].balance)), m = monthlyCost(debt, tiers);
+    const a = el('div', 'od-cost'); a.append(el('b', null, 'כ-' + nf(m) + ' ₪'), el('span', null, 'בחודש'));
+    const b = el('div', 'od-sub'); b.textContent = 'כ-' + nf(m * 12) + ' ₪ בשנה, על מינוס של ' + nf(debt) + ' ₪ מתוך מסגרת של ' + nf(+st[0].limit) + ' ₪';
+    box.append(a, b);
+  });
+
+  dash.draw('od_bar', box => {
+    box.replaceChildren(); const st = get('odstatus'), tiers = get('odtiers'); if (!st || !st[0] || !tiers) return;
+    const debt = Math.max(0, -(+st[0].balance)), limit = +st[0].limit || 50000;
+    tiers.filter(t => t.to !== '' && t.to != null).forEach((t, i) => {
+      const seg = el('div', 'seg t' + (i + 1)); seg.style.flexGrow = (+t.to - +t.from);
+      const used = Math.max(0, Math.min(debt, +t.to) - +t.from) / (+t.to - +t.from);
+      const fill = el('i'); fill.style.width = (used * 100) + '%'; seg.append(fill); box.append(seg);
+    });
+    const mk = el('div', 'od-marker'); mk.style.insetInlineStart = Math.min(100, debt / limit * 100) + '%'; box.append(mk);
+  });
+
+  dash.draw('od_tiers', box => {
+    box.replaceChildren(); const st = get('odstatus'), tiers = get('odtiers'); if (!st || !st[0] || !tiers) return;
+    const debt = Math.max(0, -(+st[0].balance));
+    tiers.forEach((t, i) => {
+      const from = +t.from || 0, open = t.to === '' || t.to == null;
+      const part = Math.max(0, Math.min(debt, open ? Infinity : +t.to) - from);
+      const row = el('div', 'od-tier t' + (i + 1) + (part ? '' : ' off'));
+      const range = open ? 'מעל ' + nf(from) + ' ₪' : (from ? nf(from) + '–' + nf(+t.to) : 'עד ' + nf(+t.to)) + ' ₪';
+      const name = el('div', 'n'); name.append(el('i', 'sw'), el('span', null, range));
+      const rate = el('div', 'r', (+t.rate).toFixed(2) + '%');
+      const cost = el('div', 'c', part ? nf(part * (+t.rate) / 100 / 12) + ' ₪ בחודש' : '—');
+      row.append(name, rate, cost); box.append(row);
+    });
+  });
+
+  dash.draw('od_warn', box => { const st = get('odstatus'); box.textContent = st && st[0] && st[0].low_note ? st[0].low_note : ''; box.hidden = !box.textContent; });
+
+  dash.draw('od_q', box => {
+    box.replaceChildren(); const q = get('odinterest'); if (!q) return;
+    const max = Math.max(...q.map(r => +r.interest || 0), 1);
+    q.forEach(r => {
+      const row = el('div', 'od-qrow' + (r.forecast === true || r.forecast === 'TRUE' ? ' fc' : ''));
+      const lab = el('div', 'l'); lab.append(el('b', null, r.quarter), el('span', null, 'מינוס ממוצע ' + nf(+r.avg_overdraft) + ' ₪'));
+      const bar = el('div', 'bar'); const f = el('i'); f.style.width = (100 * (+r.interest) / max) + '%'; bar.append(f);
+      const v = el('div', 'v', ((r.forecast === true || r.forecast === 'TRUE') ? 'צפי ' : '') + nf(+r.interest) + ' ₪');
+      row.append(lab, v, bar);
+      if (r.note) row.append(el('div', 'nt', r.note));
+      box.append(row);
+    });
+  });
+})();

@@ -330,7 +330,7 @@
   dash.draw('spendtrend_asof', e => {
     const s = dash.data('spendtx'); if (s.status !== 'ok' || !s.data.length) { e.textContent = ''; return; }
     const ms = months(s.data); const c = ms[ms.length - 1].slice(1), p = ms[ms.length - 2].slice(1);
-    e.textContent = 'חיוב ' + mname(c) + ' לעומת ' + mname(p) + '. לחיצה על קטגוריה מציגה את בתי העסק שבה.';
+    e.textContent = 'הוצאות ' + mname(c) + ' לעומת ' + mname(p) + '. לחיצה על קטגוריה מציגה את בתי העסק שבה.';
   });
   dash.draw('spendtrend', box => {
     box.replaceChildren();

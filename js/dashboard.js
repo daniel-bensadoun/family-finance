@@ -152,7 +152,7 @@ function stackedMonths(el,data,keys,colors,names,opts){
   el.append(tip);
 }
 function stepChart(el,data,opts){
-  el.replaceChildren(); const W=el.clientWidth||320, compact=W<560, H=compact?230:(opts.H||260), top=compact?30:64, bot=34, side=8;
+  stepChart._lx=null;stepChart._lv=0; el.replaceChildren(); const W=el.clientWidth||320, compact=W<560, H=compact?230:(opts.H||260), top=compact?30:64, bot=34, side=8;
   const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label',opts.aria);
   const n=data.length, x=d3.scaleLinear().domain([0,n]).range([compact?side:side+40,W-side]);
   const lo=d3.min(data,d=>d.total), hi=d3.max(data,d=>d.total), pad=Math.max(300,(hi-lo)*0.6);
@@ -176,9 +176,10 @@ function stepChart(el,data,opts){
       const segW=2*Math.abs(cx-x(i));
       if(!compact||segW>=70)svg.append('text').attr('class','tot').attr('x',Math.max(side+30,Math.min(W-side-30,cx))).attr('y',y(d.total)-10).attr('text-anchor','middle').style('font-size','14.5px').text(fmNum(d.total)+' ₪');
       if(prev&&!compact){const yy=y(Math.max(d.total,prev.total));
-        svg.append('text').attr('x',x(i)).attr('y',yy-44).attr('text-anchor','middle').style('fill',down?good:css('--health')).style('font-weight','600').text((down?'▼ ':'▲ ')+fmNum(Math.abs(d.total-prev.total))+' ₪');
-        const why=(d.why||[]).map(w=>w.short).join(' + ');
-        if(why)svg.append('text').attr('x',x(i)).attr('y',yy-28).attr('text-anchor','middle').attr('direction','rtl').style('fill',down?good:css('--health')).text(why);}
+        // רק סכום השינוי בגרף; ההסבר המלא ברשימה שמתחת. תוויות קרובות מדורגות בגבהים שונים
+        const close=stepChart._lx!=null&&x(i)-stepChart._lx<120; stepChart._lv=close?(stepChart._lv+1)%2:0; stepChart._lx=x(i);
+        const t=svg.append('text').attr('x',x(i)).attr('y',yy-34-stepChart._lv*20).attr('text-anchor','middle').style('fill',down?good:css('--health')).style('font-weight','600').text((down?'▼ ':'▲ ')+fmNum(Math.abs(d.total-prev.total))+' ₪');
+        const why=(d.why||[]).map(w=>w.short).join(' + '); if(why)t.append('title').text(why);}
   }});
   if(mi>=0){svg.append('line').attr('x1',x(mi+0.5)).attr('x2',x(mi+0.5)).attr('y1',top-6).attr('y2',H-bot).style('stroke','var(--color-fg)').style('stroke-dasharray','2 3');
     svg.append('circle').attr('cx',x(mi+0.5)).attr('cy',y(data[mi].total)).attr('r',5).style('fill','var(--color-fg)');}

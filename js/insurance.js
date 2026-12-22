@@ -88,8 +88,12 @@
       const ok = /^https:\/\/(drive|docs)\.google\.com\//.test(String(d.url || ''));
       const a = mk(ok ? 'a' : 'span', 'doc');
       if (ok) { a.href = d.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-      const nm = String(d.name).replace(/\.pdf$/i, '');
-      a.append(mk('span', 'dn', nm));
+      // תצוגה קצרה: סוג המסמך + חברה, סוג ביטוח וחודש (במקום שם הקובץ המלא)
+      const dt = d.doc_type || String(d.name).replace(/\.pdf$/i, '');
+      const ym = /^(\d{4})-(\d{2})/.exec(String(d.date || ''));
+      const meta = [d.company, d.kind, d.policy, ym ? ym[2] + '/' + ym[1] : null].filter(Boolean).join(' · ');
+      a.append(mk('span', 'dn', dt), mk('span', 'dm', meta));
+      a.title = String(d.name);
       li.append(a); ul.append(li);
     });
     return ul;
@@ -121,9 +125,15 @@
     top.append(t, mk('span', 'pill ' + PILL[x.st], LBL[x.st]));
     const ok = v => v && v !== '—' && v !== 'לא ידוע';
     const m = mk('div', 'm', [x.r.company, x.r.insured, ok(x.r.policy) ? x.r.policy : null].filter(Boolean).join(' · '));
-    const p = mk('div', 'p', x.r.premium || '—'); p.dataset.source = 'insurance'; p.dataset.field = 'premium'; p.dataset.row = x.i;
+    // מספר אחד בולט (תשלום חודשי), והתיאור המלא של הפרמיה בטקסט קטן מתחתיו
+    const mv = num(x.r.monthly);
+    const big = mk('div', 'p', mv ? fm(mv) + ' ₪ לחודש' : (x.st === 'new' ? 'מחיר עוד לא ידוע' : '—'));
+    const p = mk('div', 'm prem', x.r.premium || ''); p.dataset.source = 'insurance'; p.dataset.field = 'premium'; p.dataset.row = x.i;
     const pr = mk('div', 'm', [ok(x.r.period) ? x.r.period : null, ok(x.r.agent) ? x.r.agent : null].filter(Boolean).join(' · '));
-    c.append(top, m, p, pr);
+    c.append(top, m, big);
+    const pt = String(x.r.premium || '').trim();
+    if (pt && pt !== '—' && !(mv && pt.length < 22 && pt.replace(/[^\d]/g, '').startsWith(String(Math.round(mv))))) c.append(p);
+    c.append(pr);
     if (x.r.status && x.r.status !== LBL[x.st]) c.append(mk('div', 'm st', 'סטטוס: ' + x.r.status));
     if (x.r.tracking) c.append(mk('div', 'trk', x.r.tracking));
     if (x.r.note) {
@@ -139,11 +149,12 @@
     if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'לא ניתן לטעון את הפוליסות' : '—'; return; }
     const ds = docs();
     const shown = ['health', 'life', 'home', 'car', 'biz', 'travel', 'other'];
+    const extra = []; // נושאים שיש בהם רק מסמכים (נסיעות, כללי) – מקובצים בסוף
     shown.forEach(id => {
       const t = TOPICS.find(x => x.id === id);
       const items = s.data.filter(x => x.t.id === id);
       const db = docsBlock(t.doc, ds);
-      if (!items.length && !db) return;
+      if (!items.length) { if (db) extra.push({ t, db }); return; }
       const g = mk('div', 'insgroup c-' + (t.cls || t.icon));
       g.id = 'ins-' + id; g.dataset.sub = t.short || t.label; g.dataset.subColor = '--' + (t.cls || t.icon);
       const h = mk('h3');
@@ -172,6 +183,12 @@
       if (db) g.append(db);
       el.append(g);
     });
+    if (extra.length) {
+      const g = mk('div', 'insgroup c-doc'); g.id = 'ins-extra'; g.dataset.sub = 'מסמכים נוספים';
+      const h = mk('h3'); h.append(fmIcon('doc', false, 'doc'), mk('span', 'ht', 'מסמכים נוספים')); g.append(h);
+      extra.forEach(e => { const sub = mk('div', 'docs-st', e.t.label); e.db.querySelector('.docs-h').replaceWith(sub); g.append(e.db); });
+      el.append(g);
+    }
     const root = ds.find(d => docTopic(d) === '00' && /folders\//.test(String(d.url || '')));
     const url = root ? root.url : (window.APP_CONFIG || {}).docsFolder;
     const link = document.getElementById('insfolder');

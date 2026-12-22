@@ -646,3 +646,13 @@ body,.fm{font-size:var(--t-md);line-height:1.5}
   .fm .sx-head>.sx-trend{justify-items:start;min-width:0;display:flex;gap:6px;align-items:baseline}
 }
 @media (max-width:520px){ .fm .rt-v{max-width:none} .fm .rt-v small{max-width:130px} }
+/* v31: עוד שורות שבהן השם והמספר היו רחוקים */
+@media (min-width:521px){
+  .fm .sx-head{grid-template-columns:30px minmax(150px,210px) 96px 112px 14px 1fr;grid-template-areas:"ic name val trend chev ." "ic bar bar bar . ."}
+  .fm .st-head{grid-template-columns:minmax(150px,240px) 110px 130px 16px;justify-content:start}
+  .fm .st-head .st-trend{justify-items:start;min-width:0}
+  .fm .sx-head>.sx-trend i,.fm .st-head .st-trend i{order:-1}
+  .fm .od-tier{grid-template-columns:minmax(0,220px) 80px 130px;justify-content:start}
+  .fm .od-q>*{max-width:520px}
+  .fm .rt-row{grid-template-columns:minmax(0,320px) 150px 1fr}
+}

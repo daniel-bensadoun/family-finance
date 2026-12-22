@@ -528,3 +528,56 @@ body.sheet-open{overflow:hidden}
 @media (max-width:520px){ .fm .wtypes{grid-template-columns:1fr;gap:8px} .fm .wt{display:grid;grid-template-columns:1fr 110px;grid-template-areas:"top spark" "ch spark" "m m";column-gap:12px;row-gap:2px;align-items:center;padding:10px 12px} .fm .wt-top{grid-area:top} .fm .wt-ch{grid-area:ch} .fm .wt-spark{grid-area:spark} .fm .wt-m{grid-area:m} }
 @media (min-width:900px){ .fm .hero>.wtypes{grid-column:1 / -1;grid-row:auto} }
 @media (min-width:1200px){ .fm #overview>.hero{grid-column:1 / -1;margin-top:0} .fm #overview>#c-month,.fm #overview>#c-flow{align-self:stretch} }
+
+/* ===== ניווט בתוך הדף ===== */
+.fm .subnav{position:sticky;top:calc(env(safe-area-inset-top) + 51px);z-index:15;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+  margin:-6px -16px 14px;padding:8px 16px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);scroll-padding-inline:16px}
+.fm .subnav::-webkit-scrollbar{display:none}
+.fm .subnav .sn{--c:var(--money);flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:6px 13px;min-height:34px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.fm .subnav .sn[aria-current=true]{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 13%,var(--surface))}
+.fm .subnav .sn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (min-width:900px){.fm .subnav{top:51px;margin:-8px -40px 18px;padding:10px 40px;scroll-padding-inline:40px}}
+@media print{.fm .subnav{display:none}}
+
+/* ===== ביטוחים לפי נושא ===== */
+.fm #c-instrans{margin-bottom:var(--cds-gap-xl)}
+.fm .tr-sum{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.fm .tr-sum>div{flex:1 1 140px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--paper)}
+.fm .tr-sum span{font-size:12.5px;color:var(--muted)}
+.fm .tr-sum b{font-size:17px;font-variant-numeric:tabular-nums}
+.fm .tr-sum .save b{color:var(--money)}
+.fm .tr-list{display:grid;gap:8px}
+.fm .tr-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fm .tr-row .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fm .tr-row .m{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.fm .tr-row .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.fm .tr-row.st-off{opacity:.7}
+.fm .tr-row.st-off .v{text-decoration:line-through;color:var(--muted)}
+.fm #c-instrans .more-d{margin-top:12px}
+.fm #insfolder{margin-top:12px;display:inline-flex}
+.fm #insfolder[hidden]{display:none}
+.fm .insgroup{scroll-margin-top:110px;padding-top:4px}
+.fm .insgroup h3{margin-bottom:4px}
+.fm .insgroup .gm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px 0;padding-inline-start:52px}
+.fm .insgroup .gcost{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fm .ins.st-ending,.fm .ins.st-off{opacity:.82}
+.fm .ins .m.st{color:var(--warn)}
+.fm .ins details.n{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px}
+.fm .ins details.n summary{cursor:pointer;color:var(--muted);font-size:12.5px;list-style:none}
+.fm .ins details.n summary::-webkit-details-marker{display:none}
+.fm .ins details.n summary::after{content:" ▾"}
+.fm .ins details.n[open] summary::after{content:" ▴"}
+.fm .ins details.n>div{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+.fm .insgroup .offs{margin-top:10px}
+.fm .docs{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fm .docs-h{display:flex;gap:8px;align-items:center}
+.fm .docs-st{font-size:12px;color:var(--muted);margin:10px 0 4px}
+.fm .doclist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.fm .doclist .doc{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.fm .doclist a.doc::before{content:"";flex:none;width:14px;height:16px;border-radius:2px;border:1.5px solid var(--c,var(--doc))}
+.fm .doclist a.doc:hover{background:color-mix(in srgb,var(--c,var(--doc)) 10%,var(--paper))}
+.fm .docs-old{margin-top:8px}
+.fm .tr-row .trk{font-size:12.5px;margin-top:4px;padding:5px 8px;border-radius:8px;background:var(--warn-soft);color:var(--ink);line-height:1.5}
+.fm .ins .trk{font-size:12.5px;margin-top:6px;padding:5px 8px;border-radius:8px;background:var(--warn-soft);line-height:1.5}

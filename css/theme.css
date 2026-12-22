@@ -675,3 +675,4 @@ body,.fm{font-size:var(--t-md);line-height:1.5}
 .fm .tr-row .t .v{font-weight:600;color:var(--ink);white-space:nowrap}
 .fm .tr-row.st-off .t .v{text-decoration:line-through;color:var(--muted)}
 .fm .tr-row .trk{margin-top:8px}
+.fm .flowmini{margin:14px 0 4px}

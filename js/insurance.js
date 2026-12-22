@@ -69,11 +69,11 @@
       const body = mk('div', 'b');
       const top = mk('div', 't');
       const nm = mk('b', null, x.r.kind); nm.dataset.source = 'insurance'; nm.dataset.field = 'kind'; nm.dataset.row = x.i;
-      top.append(nm, mk('span', 'pill ' + PILL[x.st], LBL[x.st]));
+      const v = num(x.r.monthly);
+      top.append(nm, mk('span', 'v', v ? fm(v) + ' ₪ בחודש' : 'מחיר עוד לא ידוע'), mk('span', 'pill ' + PILL[x.st], LBL[x.st]));
       body.append(top, mk('div', 'm', [x.r.company, x.r.status].filter(Boolean).join(' · ')));
       if (x.r.tracking) body.append(mk('div', 'trk', x.r.tracking));
       row.append(body);
-      const v = num(x.r.monthly); row.append(mk('div', 'v', v ? fm(v) + ' ₪' : '—'));
       list.append(row);
     });
     if (!tr.length) list.append(mk('div', 'kl', 'אין כרגע ביטולים או החלפות פתוחים.'));

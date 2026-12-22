@@ -2,7 +2,8 @@
 :root{
   /* סולם טקסט אחיד: כל גודל באתר מגיע מכאן */
   --t-xs:14px; --t-sm:15px; --t-md:17px; --t-lg:19px; --t-xl:22px; --t-page:28px; --t-num:26px; --t-big:32px; --t-hero:clamp(36px,8vw,48px);
-  --paper:#f3f5f4; --surface:#ffffff; --ink:#0f1f1a; --muted:#56655f; --line:#dce3e0; --line-strong:#c7d1cd;
+  --paper:#edf1ef; --surface:#ffffff; --inset:#f4f7f5; --ink:#1a2723; --muted:#586863; --line:#e2e8e5; --line-strong:#cdd6d2;
+  --radius-card:20px; --radius-inset:14px; --shadow-card:0 1px 2px rgba(20,40,33,.04),0 6px 20px -6px rgba(20,40,33,.08); --shadow-lift:0 1px 2px rgba(20,40,33,.08),0 2px 8px rgba(20,40,33,.06);
   --money:#0b6e57; --money-soft:#e3f1ec; --bad:#c2362b; --bad-soft:#fbe9e7; --warn:#a85f00; --warn-soft:#fdf0dc;
   --p1:#0b6e57; --p2:#7c6fd0;
 
@@ -18,7 +19,8 @@
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){:root{
-  --paper:#0e1513; --surface:#162019; --ink:#e7eeeb; --muted:#9aaba4; --line:#26332f; --line-strong:#34443f;
+  --paper:#0f1513; --surface:#172019; --inset:#1c2621; --ink:#e6edea; --muted:#9dada7; --line:#25312d; --line-strong:#33433e;
+  --shadow-card:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.45); --shadow-lift:0 1px 3px rgba(0,0,0,.4);
   --money:#46c29f; --money-soft:#16302a; --bad:#f07066; --bad-soft:#3a1d1a; --warn:#f0b04d; --warn-soft:#36280f;
   --p1:#46c29f; --p2:#a99cf2;
   --cds-chart-grid:#22302b; --cds-chart-axis:#7f918a; --cds-chart-muted:#3d4d48; --cds-shadow-popover:0 8px 28px rgba(0,0,0,.5);
@@ -676,3 +678,47 @@ body,.fm{font-size:var(--t-md);line-height:1.5}
 .fm .tr-row.st-off .t .v{text-decoration:line-through;color:var(--muted)}
 .fm .tr-row .trk{margin-top:8px}
 .fm .flowmini{margin:14px 0 4px}
+
+/* ===== v35: רענון מערכת העיצוב – שכבות במקום קווים ===== */
+/* שכבות: דף (רקע) ← כרטיס (לבן, צל רך) ← אזור פנימי (גוון בהיר, בלי מסגרת) */
+.fm .card{border:0;border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
+@media (max-width:520px){.fm .card{border-radius:18px}}
+.fm .tr-row,.fm .tr-row[class]{border:0;background:var(--inset);border-radius:var(--radius-inset)}
+.fm .trsum>*,.fm .tr-sum>*,.fm .kpis>*{border:0;background:var(--inset);border-radius:var(--radius-inset)}
+.fm .trk{border-radius:10px}
+/* כותרות ומספרים */
+.fm .pagetitle,.fm .sec h2{letter-spacing:-.01em}
+.fm .big,.fm .hero-total,.fm .kpi b,.fm .ins .p{letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.fm .card .ttl,.fm .kh .ttl{font-weight:650}
+/* שורת עליונה וצד: חלק מהדף, בלי קווי הפרדה */
+.topbar{border-bottom:0;background:color-mix(in srgb,var(--paper) 82%,transparent)}
+.topbar button{border:0;background:var(--surface);box-shadow:var(--shadow-lift)}
+.topbar button:hover{background:var(--inset)}
+@media (min-width:900px){
+  .fm .sidenav{background:var(--paper);border-inline-end:0;padding:24px 16px}
+  .fm .sidenav .tab{border-radius:12px;padding:11px 14px}
+  .fm .sidenav .tab:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+  .fm .sidenav [aria-selected=true]{background:var(--surface);color:var(--money);box-shadow:var(--shadow-lift)}
+}
+/* ניווט פנימי: מסילה אחת, הלשונית הפעילה "מורמת" */
+.fm .subnav{border-bottom:0;background:color-mix(in srgb,var(--paper) 88%,transparent)}
+.fm .subnav .sn{border:0;background:transparent;color:var(--muted);padding:7px 14px}
+.fm .subnav .sn:hover{color:var(--ink);background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.fm .subnav .sn[aria-current=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-lift)}
+/* צ׳יפים של סינון */
+.fm .chip{border:0;background:var(--inset)}
+.fm .chip[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,var(--surface));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 45%,transparent)}
+.fm #invfilter{border:0;background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.fm #invfilter [aria-pressed="true"]{background:var(--surface);box-shadow:var(--shadow-lift)}
+/* כפתורים וקישורים */
+.fm .linkbtn{border-radius:10px}
+.fm .linkbtn:hover{background:var(--money-soft)}
+/* קווים פנימיים עדינים יותר */
+.fm .card hr,.fm .more-d{border-color:var(--line)}
+/* מסך כניסה */
+.gate-card{border:0;box-shadow:var(--shadow-card);border-radius:24px}
+/* ניווט תחתון במובייל */
+.fm .bottomnav{border-top:0;box-shadow:0 -1px 0 var(--line),0 -6px 20px -10px rgba(20,40,33,.12)}
+/* פסי צבע בצד הכרטיס הוחלפו בנקודת צבע קטנה בכותרת (הסמל כבר נושא את הצבע) */
+.fm .ins,.fm .fund{border-inline-start:0}
+.fm .ov{border:0;background:var(--inset)}

@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="28">
+<meta name="app-version" content="29">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sheets.googleapis.com https://openidconnect.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -14,8 +14,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=28">
-<link rel="stylesheet" href="css/theme.css?v=28">
+<link rel="stylesheet" href="css/dashboard.css?v=29">
+<link rel="stylesheet" href="css/theme.css?v=29">
 </head>
 <body>
 <main id="gate">
@@ -47,7 +47,7 @@
   <h1 class="pagetitle" id="pagetitle" hidden></h1>
 
   <section id="overview" data-tabpanel>
-    <div class="card" id="c-flow" data-embeddable>
+    <div class="card" id="c-flow" data-embeddable data-sub="תשלומים קבועים">
       <div class="kh"><span class="ic c-doc"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><div class="ttl">תשלומים קבועים בחודש</div><div class="kl">כל מה שיורד כל חודש, בכרטיס או מהעו״ש: משכנתאות, הלוואות, ביטוחים, ארנונה, ועד בית, חשמל, מים, גז, תקשורת, חוגים ורכב. תשלום שנתי או דו-חודשי מחולק לפי חודש. לא כולל קניות שוטפות.</div></div></div>
       <div class="flowhead">
         <div><div class="kl">עד נובמבר 2026</div><div class="big dim"><span data-source="cashsum" data-field="before" data-row="0" data-draw="f_before" class="dash-skeleton">—</span> ₪</div></div>
@@ -57,7 +57,7 @@
       <button type="button" class="linkbtn" data-goto="payments">פירוט התשלומים הקבועים</button>
     </div>
 
-    <div class="card" id="c-month">
+    <div class="card" id="c-month" data-sub="הוצאות החודש">
       <div class="kh"><span class="ic c-spend"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><div class="ttl" data-draw="cm_title">הוצאות משתנות החודש</div><div class="kl">עד היום, בכל כרטיסי האשראי. לא סופי.</div></div></div>
       <div data-draw="cm_main"></div>
       <details class="more-d">
@@ -67,7 +67,7 @@
       <button type="button" class="linkbtn" data-goto="spending">כל ההוצאות לפי חודש</button>
     </div>
 
-    <header class="hero">
+    <header class="hero" data-sub="חסכונות וחובות">
       <div class="asof" data-draw="asof_hero">—</div>
       <div class="hero-label">כל החסכונות שלכם</div>
       <div class="hero-total"><span data-source="totals" data-field="total" data-row="0" data-draw="t_total" class="dash-skeleton">—</span><small>₪</small></div>
@@ -86,7 +86,7 @@
       <span hidden data-draw="t_debt"></span>
     </header>
 
-    <div class="sec"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><h2 id="alerts-h">דורש טיפול</h2></div>
+    <div class="sec" data-sub="דורש טיפול"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><h2 id="alerts-h">דורש טיפול</h2></div>
     <div class="alerts" id="alerts" data-source="alerts" data-draw="alerts"></div>
 
     <details class="card odmini" id="c-checks">
@@ -104,21 +104,21 @@
   </section>
 
   <section id="spending" data-tabpanel hidden>
-    <div class="card" id="c-outflow" data-embeddable>
+    <div class="card" id="c-outflow" data-embeddable data-sub="הוצאות לפי חודש">
       <div class="kh"><span class="ic c-spend"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M3 21h18"/></svg></span><div><div class="ttl">כל ההוצאות לפי חודש</div><div class="kl">כרטיסים + כל מה שיורד מהעו״ש · ממוצע (12/2025–11/2026): <b><span data-draw="o_avg" class="dash-skeleton">—</span> ₪</b> בחודש</div></div></div>
       <div class="legend" data-draw="outlegend"></div>
       <div class="chart" data-source="outflow" data-draw="outchart" style="min-height:280px"></div>
       <div class="note">כרטיסי אשראי לפי חודש ההוצאה (החיוב יורד ב-10 בחודש שאחרי). כל השאר לפי היום שירד מהחשבון. לא כולל: חיובי הכרטיסים עצמם (כבר בפנים), הפקדות לחיסכון ולפנסיה, וקניית ני״ע.</div>
     </div>
     <div style="margin-top:var(--cds-gap-md)">
-      <div class="card" id="c-spendcat" data-embeddable>
+      <div class="card" id="c-spendcat" data-embeddable data-sub="לפי קטגוריה">
         <div class="ttl">על מה הכסף הולך</div>
         <div class="kl" data-draw="spendtrend_asof"></div>
         <div class="sx-list" data-draw="spendtrend"></div>
         <div class="note">לפי חודש ההוצאה בכרטיסי מקס של שניכם (החיוב יורד ב-10 בחודש שאחרי, ולכן דצמבר עוד לא מופיע). אדום: הוצאתם יותר מבחודש הקודם, ירוק: פחות. "עסקים קטנים אחרים" מאחד בתי עסק שסך החיובים בהם בכל התקופה נמוך מ-500 ₪.</div>
       </div>
     </div>
-    <div class="card" id="c-income" data-embeddable style="margin-top:var(--cds-gap-md)">
+    <div class="card" id="c-income" data-embeddable data-sub="הכנסות" style="margin-top:var(--cds-gap-md)">
       <div class="kh"><span class="ic c-savings"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></span><div><div class="ttl">הכנסות לפי חודש · 2026</div><div class="kl">הכנסה קבועה (משכורת וקצבת ילדים) בממוצע: <b><span data-draw="i_regular" class="dash-skeleton">—</span> ₪</b> בחודש</div></div></div>
       <div class="legend" data-draw="inclegend"></div>
       <div class="chart" data-source="income" data-draw="incchart" style="min-height:260px"></div>
@@ -136,7 +136,7 @@
         <ul class="mlist" data-source="income" data-draw="incdraws"></ul>
       </div>
     </div>
-    <div class="cols" style="margin-top:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)">
+    <div class="cols" data-sub="פירוט נוסף" style="margin-top:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)">
       <div class="card" id="c-outparts" data-embeddable>
         <div class="ttl" style="margin-bottom:var(--cds-gap-sm)">ממוצע חודשי לפי סוג</div>
         <ul class="mlist" data-source="outflow" data-draw="outparts"></ul>
@@ -151,7 +151,7 @@
 
   <section id="savings" data-tabpanel hidden>
     <div class="invchips" id="invfilter" data-draw="invchips" role="group" aria-label="סינון לפי סוג חיסכון"></div>
-    <div class="kpis">
+    <div class="kpis" data-sub="רווחים">
       <div class="card kpi c-savings" id="k-g1" data-embeddable><div class="kh"><span class="ic c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div class="kl">רווח בשנה האחרונה</div></div><div class="kv"><span data-source="invsum" data-field="g1" data-row="0" data-draw="k_g1" class="dash-skeleton">—</span><small>₪</small></div><div class="ks" data-note="n12"></div></div>
       <div class="card kpi c-savings" id="k-g3" data-embeddable><div class="kh"><span class="ic c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div class="kl">רווח ב-3 שנים</div></div><div class="kv"><span data-source="invsum" data-field="g3" data-row="0" data-draw="k_g3" class="dash-skeleton">—</span><small>₪</small></div><div class="ks" data-note="n13"></div></div>
       <div class="card kpi c-savings" id="k-g5" data-embeddable><div class="kh"><span class="ic c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div class="kl">רווח ב-5 שנים</div></div><div class="kv"><span data-source="invsum" data-field="g5" data-row="0" data-draw="k_g5" class="dash-skeleton">—</span><small>₪</small></div><div class="ks" data-note="n14"></div></div>
@@ -162,18 +162,18 @@
       <div class="chart" data-source="invseries" data-draw="invchart" style="min-height:300px"></div>
       <div class="note" data-note="n4"></div>
     </div>
-    <div class="card" id="c-savtypes" style="margin-top:var(--cds-gap-md)">
+    <div class="card" id="c-savtypes" data-sub="מה השתנה" style="margin-top:var(--cds-gap-md)">
       <div class="ttl">מה השתנה מהחודש הקודם</div>
       <div class="kl" data-draw="savtypes_asof"></div>
       <div class="st-list" data-draw="savtypes"></div>
       <div class="note">השינוי בכל סוג לקוח מהגרף של 5 השנים. השינוי בכל קופה הוא הערכה: היתרה, פחות ההפקדה החודשית, ותשואת 12 החודשים של הקופה מחולקת לחודש.</div>
     </div>
-    <div class="sec"><span class="ic sm c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><h2 id="invgain-h">רווח לפי קופה</h2></div>
+    <div class="sec" data-sub="רווח לפי קופה"><span class="ic sm c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><h2 id="invgain-h">רווח לפי קופה</h2></div>
     <div class="tw"><table data-source="invgain" data-row-key="id" id="invgain-table">
       <thead><tr><th data-field="name">קופה</th><th data-field="owner">של מי</th><th data-field="balance">צבירה היום ₪</th><th data-field="g1">רווח שנה ₪</th><th data-field="g3">רווח 3 שנים ₪</th><th data-field="g5">רווח 5 שנים ₪</th><th data-field="r1">תשואה שנה</th><th data-field="r5">תשואה 5 שנים</th></tr></thead>
       <tbody data-draw="invgain_rows"></tbody>
     </table></div>
-    <div class="sec"><span class="ic sm c-savings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg></span><h2 id="where-h">איפה הכסף של כל אחד מושקע</h2></div>
+    <div class="sec" data-sub="איפה מושקע"><span class="ic sm c-savings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg></span><h2 id="where-h">איפה הכסף של כל אחד מושקע</h2></div>
     <div class="where" data-source="fundmap" data-draw="fundmap"></div>
     <div class="grid2" style="margin-top:var(--cds-gap-md)">
       <div class="card" id="c-mix" data-embeddable>
@@ -182,7 +182,7 @@
         <div class="note" data-note="n5"></div>
       </div>
     </div>
-    <div class="sec"><span class="ic sm c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><h2 id="savings-table-h">כל הקופות</h2></div>
+    <div class="sec" data-sub="כל הקופות"><span class="ic sm c-savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><h2 id="savings-table-h">כל הקופות</h2></div>
     <div class="tw"><table data-source="savings" data-row-key="id" id="savings-table">
       <thead><tr><th data-field="owner">שם</th><th data-field="type">מוצר</th><th data-field="provider">חברה</th><th data-field="account">מספר</th><th data-field="balance">צבירה ₪</th><th data-field="monthly">הפקדה חודשית ₪</th><th data-field="fee_dep">דמי ניהול מהפקדה</th><th data-field="fee_acc">דמי ניהול מצבירה</th><th data-field="status">סטטוס</th></tr></thead>
       <tbody data-draw="savings_rows"></tbody>
@@ -191,18 +191,18 @@
   </section>
 
   <section id="loans" data-tabpanel hidden>
-    <div class="card" id="c-loans" data-embeddable>
+    <div class="card" id="c-loans" data-embeddable data-sub="איך החוב יורד">
       <div class="kh"><span class="ic c-mortgage"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/></svg></span><div><div class="ttl">איך החוב יורד</div><div class="kl">יתרת כל ההלוואות והמשכנתא לפי חודש, מהיום ועד הסוף. תחזית לפי הריבית והתשלום של היום.</div></div></div>
       <div class="ln-sum" data-draw="ln_sum"></div>
       <div class="legend" data-draw="ln_legend"></div>
       <div class="chart" data-draw="ln_chart" style="min-height:280px"></div>
       <div class="note" data-draw="ln_note"></div>
     </div>
-    <div class="card" id="c-rates" data-embeddable style="margin-top:var(--cds-gap-md)">
+    <div class="card" id="c-rates" data-embeddable data-sub="ריביות" style="margin-top:var(--cds-gap-md)">
       <div class="ttl">הריבית על כל הלוואה</div>
       <div class="rt-list" data-draw="ln_rates"></div>
     </div>
-    <details class="card odmini" id="c-od" open style="margin-top:var(--cds-gap-md)">
+    <details class="card odmini" id="c-od" open data-sub="מינוס בעו״ש" style="margin-top:var(--cds-gap-md)">
       <summary>
         <span class="ic sm c-loan"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
         <span class="t"><b>ריבית על המינוס בעו״ש</b><small data-draw="od_line"></small></span>
@@ -220,7 +220,7 @@
         <div class="note">לאומי מחייב את הריבית פעם ברבעון, בסוף הרבעון. הסכום החודשי הוא הערכה לפי המינוס היום והריבית הנומינלית של כל מדרג.</div>
       </div>
     </details>
-    <details class="card more-d" style="margin-top:var(--cds-gap-md);padding-top:0"><summary><span>כל הפרטים: מספרי הלוואה, סכום מקורי ותאריכים</span><i class="chev" aria-hidden="true"></i></summary>
+    <details class="card more-d" data-sub="כל הפרטים" style="margin-top:var(--cds-gap-md);padding-top:0"><summary><span>כל הפרטים: מספרי הלוואה, סכום מקורי ותאריכים</span><i class="chev" aria-hidden="true"></i></summary>
     <div class="tw"><table data-source="loans" data-row-key="name" id="loans-table">
       <thead><tr><th data-field="name">הלוואה</th><th data-field="lender">גוף</th><th data-field="number">מספר</th><th data-field="original">סכום מקורי ₪</th><th data-field="balance">יתרה ₪</th><th data-field="monthly">החזר חודשי ₪</th><th data-field="rate">ריבית</th><th data-field="end">סיום</th><th data-field="asof">נכון ל</th></tr></thead>
       <tbody data-draw="loan_rows"></tbody>
@@ -230,22 +230,27 @@
   </section>
 
   <section id="insurance" data-tabpanel hidden>
-    <div class="card" id="c-overlaps" data-embeddable style="margin-bottom:var(--cds-gap-xl)">
-      <div class="kh"><span class="ic c-health"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="11" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-5"/></svg></span><div><div class="ttl">בדיקת כפל ביטוחים</div><div class="kl">כל פוליסה ישנה מול הפוליסה שמחליפה אותה, ומה צריך לסגור</div></div></div>
-      <div class="ovsum" data-source="overlaps" data-draw="ovsum"></div>
-      <div class="ovlist" data-source="overlaps" data-draw="overlaps"></div>
+    <div class="card" id="c-instrans" data-embeddable data-sub="ביטולים והחלפות">
+      <div class="kh"><span class="ic c-health"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></span><div><div class="ttl">ביטולים, החלפות וכפל ביטוחים</div><div class="kl">מה בתהליך ביטול, מה חדש, וכמה זה משנה בחודש</div></div></div>
+      <div data-source="insurance" data-draw="instrans"></div>
+      <details class="more-d" id="c-overlaps">
+        <summary><span>בדיקת כפל מפורטת: הישן מול החדש, ומה לעשות</span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="ovsum" data-source="overlaps" data-draw="ovsum"></div>
+        <div class="ovlist" data-source="overlaps" data-draw="overlaps"></div>
+      </details>
+      <a class="linkbtn" id="insfolder" href="#" target="_blank" rel="noopener noreferrer" hidden>כל הפוליסות והמסמכים בתיקייה ב-Drive</a>
     </div>
     <div class="insgroups" data-source="insurance" data-draw="inscards"></div>
   </section>
 
   <section id="payments" data-tabpanel hidden>
-    <div class="card" id="c-pay" data-embeddable>
+    <div class="card" id="c-pay" data-embeddable data-sub="החודש">
       <div class="ttl">יציאות קבועות מהעו״ש החודש</div>
       <div class="kl" data-draw="paymonth"></div>
       <div class="chart" data-source="paycat" data-draw="paychart" style="min-height:90px"></div>
       <div class="note" data-draw="paysave"></div>
     </div>
-    <div class="card" id="c-flowdetail" data-embeddable style="margin-top:var(--cds-gap-md)">
+    <div class="card" id="c-flowdetail" data-embeddable data-sub="מגמה" style="margin-top:var(--cds-gap-md)">
       <div class="ttl">איך התשלומים הקבועים משתנים</div>
       <div class="legend"><span><i class="ln solid"></i>שולם</span><span><i class="ln dashed"></i>תחזית</span><span class="hint">נגיעה בחודש מציגה פירוט</span></div>
       <div class="chart" data-source="cashflow" data-draw="flowchart" style="min-height:270px"></div>
@@ -253,7 +258,7 @@
       <ul class="tl" data-source="cashflow" data-draw="flowwhy"></ul>
       <div class="note" data-note="n1"></div>
     </div>
-    <div class="sec"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h2 id="pay-table-h">פירוט</h2></div>
+    <div class="sec" data-sub="כל התשלומים"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h2 id="pay-table-h">כל התשלומים הקבועים</h2></div>
     <div class="tw"><table data-source="payments" data-row-key="item" id="pay-table">
       <thead><tr><th data-field="item">תשלום</th><th data-field="who">של מי</th><th data-field="category">סוג</th><th data-field="monthly">בחודש ₪</th><th data-field="when">מתי</th><th data-field="asof">נכון ל</th></tr></thead>
       <tbody data-draw="pay_rows"></tbody>
@@ -262,9 +267,9 @@
   </section>
 
   <section id="changes" data-tabpanel hidden>
-    <div class="sec"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 id="changes-h">מעקב שינויים</h2></div>
+    <div class="sec" data-sub="מעקב שינויים"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2 id="changes-h">מעקב שינויים</h2></div>
     <div class="card"><ul class="tl" data-source="changes" data-draw="changes"></ul></div>
-    <div class="sec" style="margin-top:var(--cds-gap-xl)"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><h2 id="contacts-h">אנשי קשר</h2></div>
+    <div class="sec" data-sub="אנשי קשר" style="margin-top:var(--cds-gap-xl)"><span class="ic sm c-doc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><h2 id="contacts-h">אנשי קשר</h2></div>
     <div class="contacts" data-source="contacts" data-draw="contacts"></div>
   </section>
 
@@ -272,16 +277,18 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/update.js?v=28"></script>
-<script src="js/config.js?v=28"></script>
-<script src="js/dash.js?v=28"></script>
-<script src="js/tabs.js?v=28"></script>
-<script src="js/dashboard.js?v=28"></script>
-<script src="js/income.js?v=28"></script>
-<script src="js/expenses.js?v=28"></script>
-<script src="js/checks.js?v=28"></script>
-<script src="js/ui.js?v=28"></script>
-<script src="js/auth.js?v=28"></script>
+<script src="js/update.js?v=29"></script>
+<script src="js/config.js?v=29"></script>
+<script src="js/dash.js?v=29"></script>
+<script src="js/tabs.js?v=29"></script>
+<script src="js/dashboard.js?v=29"></script>
+<script src="js/income.js?v=29"></script>
+<script src="js/expenses.js?v=29"></script>
+<script src="js/checks.js?v=29"></script>
+<script src="js/insurance.js?v=29"></script>
+<script src="js/ui.js?v=29"></script>
+<script src="js/subnav.js?v=29"></script>
+<script src="js/auth.js?v=29"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

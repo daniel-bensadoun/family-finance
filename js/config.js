@@ -10,5 +10,9 @@ window.APP_CONFIG = {
   // לשוניות הגיליון שהדאשבורד קורא
   datasets: ['alerts','savings','invgain','invseries','fundmap','mix','tracks','loans','payments',
              'schedule','insurance','overlaps','spending','spendcat','merchants','changes','contacts','notes',
-             'odstatus','odtiers','odinterest','income','payslip','spendtx','outflow','cardnow','mtracks','terms','checkok']
+             'odstatus','odtiers','odinterest','income','payslip','spendtx','outflow','cardnow','mtracks','terms','checkok'],
+  // לשוניות שאולי עדיין לא קיימות בגיליון: נטענות בנפרד, וחסרון שלהן לא עוצר את האתר
+  optionalDatasets: ['policydocs'],
+  // תיקיית הפוליסות הפרטית ב-Drive (נפתחת רק לחשבון שיש לו הרשאה)
+  docsFolder: 'https://drive.google.com/drive/folders/1qNjNtLxPFvt7UFXdPAvaZnc-MviL1tzO'
 };

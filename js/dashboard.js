@@ -152,7 +152,7 @@ function stackedMonths(el,data,keys,colors,names,opts){
   el.append(tip);
 }
 function stepChart(el,data,opts){
-  stepChart._lx=null;stepChart._lv=0; el.replaceChildren(); const W=el.clientWidth||320, compact=W<560, H=compact?230:(opts.H||260), top=compact?30:64, bot=34, side=8;
+  stepChart._lx=null;stepChart._lv=0; el.replaceChildren(); const W=el.clientWidth||320, compact=W<560&&!opts.mini, H=opts.mini?200:(compact?230:(opts.H||260)), top=opts.mini?28:(compact?30:64), bot=34, side=8;
   const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label',opts.aria);
   const n=data.length, x=d3.scaleLinear().domain([0,n]).range([compact?side:side+40,W-side]);
   const lo=d3.min(data,d=>d.total), hi=d3.max(data,d=>d.total), pad=Math.max(300,(hi-lo)*0.6);
@@ -174,8 +174,8 @@ function stepChart(el,data,opts){
       const cx=(x(i)+x(Math.min(n,i+ (data.slice(i).findIndex((e,k)=>k>0&&e.total!==d.total)>0?data.slice(i).findIndex((e,k)=>k>0&&e.total!==d.total):n-i))))/2;
       const down=prev&&d.total<prev.total;
       const segW=2*Math.abs(cx-x(i));
-      if(!compact||segW>=70)svg.append('text').attr('class','tot').attr('x',Math.max(side+30,Math.min(W-side-30,cx))).attr('y',y(d.total)-10).attr('text-anchor','middle').style('font-size','14.5px').text(fmNum(d.total)+' ₪');
-      if(prev&&!compact){const yy=y(Math.max(d.total,prev.total));
+      if((!compact&&!opts.mini)||segW>=70)svg.append('text').attr('class','tot').attr('x',Math.max(side+30,Math.min(W-side-30,cx))).attr('y',y(d.total)-10).attr('text-anchor','middle').style('font-size','14.5px').text(fmNum(d.total)+' ₪');
+      if(prev&&!compact&&!opts.mini){const yy=y(Math.max(d.total,prev.total));
         // רק סכום השינוי בגרף; ההסבר המלא ברשימה שמתחת. תוויות קרובות מדורגות בגבהים שונים
         const close=stepChart._lx!=null&&x(i)-stepChart._lx<120; stepChart._lv=close?(stepChart._lv+1)%2:0; stepChart._lx=x(i);
         const t=svg.append('text').attr('x',x(i)).attr('y',yy-34-stepChart._lv*20).attr('text-anchor','middle').style('fill',down?good:css('--health')).style('font-weight','600').text((down?'▼ ':'▲ ')+fmNum(Math.abs(d.total-prev.total))+' ₪');
@@ -192,6 +192,9 @@ function stepChart(el,data,opts){
     .on('pointerleave',()=>tip.hidden=true));
   el.append(tip);
 }
+// סקירה: גרף קטן של התשלומים הקבועים לאורך זמן (בלי תוויות השינוי; הפירוט בדף התשלומים)
+dash.draw('flowmini',el=>{const s=dash.data('cashflow'); if(failMsg(el,s,'התשלומים'))return;
+  stepChart(el,s.data,{aria:'סך התשלומים הקבועים בכל חודש',mark:'2026-12',mini:true});});
 dash.draw('flowchart',el=>{const s=dash.data('cashflow'); if(failMsg(el,s,'התשלומים'))return;
   stepChart(el,s.data,{aria:'סך התשלומים הקבועים בכל חודש, יולי 2026 עד דצמבר 2027',mark:'2026-12',H:310});});
 const OVST={'לא אומת':['warn','--color-warn'],'לא בוטל':['warn','--color-bad'],'כפל קיים':['warn','--color-bad'],'לא מוסבר':['warn','--color-warn'],'חפיפה חלקית':['','--doc'],'תקין':['ok','--color-ok']};

@@ -1,7 +1,7 @@
 /* ===== מערכת העיצוב ===== */
 :root{
   /* סולם טקסט אחיד: כל גודל באתר מגיע מכאן */
-  --t-xs:13.5px; --t-sm:14.5px; --t-md:16.5px; --t-lg:18.5px; --t-xl:22px; --t-page:28px; --t-num:26px; --t-big:32px; --t-hero:clamp(36px,8vw,48px);
+  --t-xs:14px; --t-sm:15px; --t-md:17px; --t-lg:19px; --t-xl:22px; --t-page:28px; --t-num:26px; --t-big:32px; --t-hero:clamp(36px,8vw,48px);
   --paper:#f3f5f4; --surface:#ffffff; --ink:#0f1f1a; --muted:#56655f; --line:#dce3e0; --line-strong:#c7d1cd;
   --money:#0b6e57; --money-soft:#e3f1ec; --bad:#c2362b; --bad-soft:#fbe9e7; --warn:#a85f00; --warn-soft:#fdf0dc;
   --p1:#0b6e57; --p2:#7c6fd0;
@@ -12,7 +12,7 @@
   --color-bg:var(--paper); --color-panel:var(--surface); --color-fg:var(--ink); --color-fg-muted:var(--muted); --color-border-line:var(--line);
   --color-ok:var(--money); --color-warn:var(--warn); --color-bad:var(--bad);
   --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:20px; --cds-gap-xl:32px; --cds-pad-lg:20px; --cds-radius:10px;
-  --cds-font-size-caption:14.5px; --cds-font-size-body:16.5px; --cds-font-size-heading:18.5px; --cds-font-size-title:28px; --cds-font-weight-medium:600;
+  --cds-font-size-caption:15px; --cds-font-size-body:17px; --cds-font-size-heading:19px; --cds-font-size-title:28px; --cds-font-weight-medium:600;
   --cds-chart-grid:#e6ebe8; --cds-chart-axis:#7a8883; --cds-chart-muted:#c3ccc8; --cds-text-secondary:var(--muted);
   --cds-surface-popover:var(--surface); --cds-border:var(--line-strong); --cds-shadow-popover:0 8px 28px rgba(15,31,26,.14);
   color-scheme:light dark;
@@ -308,7 +308,7 @@ body.sheet-open{overflow:hidden}
 /* ===== מסכים גדולים ===== */
 @media (min-width:900px){
   .fm .main{max-width:none;margin-inline-start:270px;margin-inline-end:0;
-    padding:88px max(32px,calc((100vw - 270px - 1320px) / 2)) 64px}
+    --padx:max(32px,calc((100vw - 270px - 1320px) / 2));padding:88px var(--padx) 64px}
   .fm .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:48px;align-items:end}
   .fm .hero>.asof,.fm .hero>.hero-label,.fm .hero>.hero-total,.fm .hero>.split,.fm .hero>.hero-src,.fm .hero>.split-legend{grid-column:1}
   .fm .hero>.hero-facts{grid-column:2;grid-row:3 / span 3;margin-top:0;border-top:0;grid-template-columns:1fr;align-self:stretch}
@@ -590,7 +590,7 @@ body.sheet-open{overflow:hidden}
 .fm section[data-tabpanel]>*{margin-top:0!important;margin-bottom:0!important}
 .fm section[data-tabpanel]>.sec{padding-top:8px}
 .fm section[data-tabpanel]>.subnav{grid-column:1 / -1;margin:-6px -16px 0!important}
-@media (min-width:900px){ .fm section[data-tabpanel]>.subnav{margin:-8px -40px 0!important} }
+@media (min-width:900px){ .fm section[data-tabpanel]>.subnav{margin:-8px calc(-1 * var(--padx,40px)) 0!important;padding-inline:var(--padx,40px)} }
 @media (min-width:1200px){
   .fm #overview:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
   .fm #overview>*{grid-column:1 / -1}
@@ -665,3 +665,13 @@ body,.fm{font-size:var(--t-md);line-height:1.5}
 .fm #invfilter .chip{font-size:var(--t-sm);min-height:34px;padding:5px 12px}
 @media (min-width:900px){.fm .sidenav a,.fm .sidenav button{white-space:nowrap}}
 @media (max-width:380px){.fm #c-invseries .chart text,.fm #c-invseries svg text{font-size:11.5px}}
+
+.fm .main{overflow-x:clip}
+/* v33: ביטולים והחלפות – הסכום ליד השם, שורות בשני טורים במסך רחב */
+.fm .tr-list{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:1100px){ .fm .tr-list{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.fm .tr-row,.fm .tr-row[class]{grid-template-columns:auto minmax(0,1fr)!important;align-items:start}
+.fm .tr-row .t{gap:6px 10px}
+.fm .tr-row .t .v{font-weight:600;color:var(--ink);white-space:nowrap}
+.fm .tr-row.st-off .t .v{text-decoration:line-through;color:var(--muted)}
+.fm .tr-row .trk{margin-top:8px}

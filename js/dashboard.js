@@ -118,26 +118,7 @@ rows('savings_rows','savings',['owner','type','provider','account','balance','mo
 rows('loan_rows','loans',['name','lender','number','original','balance','monthly','rate','end','asof'],{original:money,balance:money,monthly:money,end:dt,asof:dt},'name',r=>r.name);
 rows('pay_rows','payments',['item','who','category','monthly','when','asof'],{monthly:money,asof:dt},'item',r=>r.item);
 
-dash.draw('inscards',el=>{const s=dash.data('insurance'); el.replaceChildren(); if(failMsg(el,s,'הפוליסות'))return;
-  const groups=[['car','רכב'],['home','דירה'],['health','בריאות'],['life','חיים'],['savings','פנסיה'],['doc','אחר']];
-  groups.forEach(([cat,label])=>{
-    const items=s.data.map((r,i)=>({r,i})).filter(({r})=>{const c=fmCat(r.kind);return (c==='spend'||c==='mortgage'||c==='loan'?'doc':c)===cat;});
-    if(!items.length)return;
-    const g=document.createElement('div');g.className='insgroup';
-    const h=document.createElement('h3');const ht=document.createElement('span');ht.textContent=label;const cnt=document.createElement('span');cnt.className='pill';cnt.textContent=items.length+' פוליסות';h.append(fmIcon(cat),ht,cnt);
-    const cards=document.createElement('div');cards.className='inscards';
-    items.forEach(({r,i})=>{const c=document.createElement('div');c.className='card ins c-'+cat;
-      const top=document.createElement('div');top.className='top';
-      const t=document.createElement('div');t.className='t';t.textContent=r.kind;t.dataset.source='insurance';t.dataset.field='kind';t.dataset.row=i;
-      const st=document.createElement('span');st.className='pill '+(/^פעיל$/.test(r.status)?'ok':/ביטול|מוחלף|נדחתה|החלפה|עובר/.test(r.status)?'warn':/חדש|תהליך/.test(r.status)?'new':'');st.textContent=r.status;
-      top.append(t,st);
-      const m=document.createElement('div');m.className='m';m.textContent=r.company+' · '+r.insured+(r.policy&&r.policy!=='—'?' · '+r.policy:'');
-      const p=document.createElement('div');p.className='p';p.textContent=r.premium;p.dataset.source='insurance';p.dataset.field='premium';p.dataset.row=i;
-      const pr=document.createElement('div');pr.className='m';pr.textContent=r.period+(r.agent&&r.agent!=='—'?' · '+r.agent:'');
-      c.append(top,m,p,pr);
-      if(r.note){const n=document.createElement('div');n.className='n';n.textContent=r.note;c.append(n);}
-      cards.append(c);});
-    g.append(h,cards);el.append(g);});});
+// הכרטיסים של הביטוחים נמצאים ב-js/insurance.js (לפי נושא)
 
 function tipper(el){let t=el.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';t.hidden=true;el.append(t);}return t;}
 function showTip(el,t,ev,text){const r=el.getBoundingClientRect();t.textContent=text;t.hidden=false;

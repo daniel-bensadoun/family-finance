@@ -174,7 +174,7 @@ function stepChart(el,data,opts){
       const cx=(x(i)+x(Math.min(n,i+ (data.slice(i).findIndex((e,k)=>k>0&&e.total!==d.total)>0?data.slice(i).findIndex((e,k)=>k>0&&e.total!==d.total):n-i))))/2;
       const down=prev&&d.total<prev.total;
       const segW=2*Math.abs(cx-x(i));
-      if(!compact||segW>=70)svg.append('text').attr('class','tot').attr('x',Math.max(side+30,Math.min(W-side-30,cx))).attr('y',y(d.total)-10).attr('text-anchor','middle').style('font-size','13.5px').text(fmNum(d.total)+' ₪');
+      if(!compact||segW>=70)svg.append('text').attr('class','tot').attr('x',Math.max(side+30,Math.min(W-side-30,cx))).attr('y',y(d.total)-10).attr('text-anchor','middle').style('font-size','14.5px').text(fmNum(d.total)+' ₪');
       if(prev&&!compact){const yy=y(Math.max(d.total,prev.total));
         svg.append('text').attr('x',x(i)).attr('y',yy-44).attr('text-anchor','middle').style('fill',down?good:css('--health')).style('font-weight','600').text((down?'▼ ':'▲ ')+fmNum(Math.abs(d.total-prev.total))+' ₪');
         const why=(d.why||[]).map(w=>w.short).join(' + ');
@@ -253,7 +253,7 @@ dash.draw('invchart',el=>{const s=dash.data('invseries'); if(failMsg(el,s,'הנ�
   data.forEach((d,i)=>{if(d.month.endsWith('-06'))svg.append('text').attr('x',x(i)).attr('y',H-bot+18).attr('text-anchor','middle').text(d.month.slice(0,4));});
   // right margin: total, gain bracket, layer labels with collision avoidance
   const last=data[n], gx=x(n)+10;
-  svg.append('text').attr('class','tot').attr('x',gx).attr('y',y(last.value)-10).style('font-size','13.5px').text(fmNum(last.value)+' ₪');
+  svg.append('text').attr('class','tot').attr('x',gx).attr('y',y(last.value)-10).style('font-size','14.5px').text(fmNum(last.value)+' ₪');
   svg.append('path').attr('d',`M${gx},${y(last.value)} h6 V${y(last.money_in)} h-6`).attr('fill','none').style('stroke',css('--color-ok')||'#2f9466').style('stroke-width',2);
   svg.append('text').attr('x',gx+12).attr('y',(y(last.value)+y(last.money_in))/2-2).style('fill',css('--color-ok')||'#2f9466').style('font-weight','700').text('רווח');
   svg.append('text').attr('x',gx+12).attr('y',(y(last.value)+y(last.money_in))/2+14).style('fill',css('--color-ok')||'#2f9466').style('font-weight','700').text('+'+fmNum(last.gain)+' ₪');

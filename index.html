@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="35">
+<meta name="app-version" content="36">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sheets.googleapis.com https://openidconnect.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -14,8 +14,8 @@
 <title>כספי המשפחה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/dashboard.css?v=35">
-<link rel="stylesheet" href="css/theme.css?v=35">
+<link rel="stylesheet" href="css/dashboard.css?v=36">
+<link rel="stylesheet" href="css/theme.css?v=36">
 </head>
 <body>
 <main id="gate">
@@ -28,7 +28,7 @@
   </div>
 </main>
 <div id="app" hidden>
-  <div class="topbar"><span class="who" id="who"></span><div class="actions"><button id="refresh" type="button" aria-label="רענון הנתונים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>רענון</span></button><button id="signout" type="button">יציאה</button></div></div>
+  <div class="topbar acct" id="acct"><span class="who" id="who" aria-label="המשתמש המחובר"></span><div class="actions"><button id="refresh" type="button" aria-label="רענון הנתונים" title="רענון הנתונים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>רענון</span></button><button id="signout" type="button" aria-label="יציאה" title="יציאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg><span>יציאה</span></button></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="fm" lang="he" dir="rtl">
   <nav class="sidenav" role="tablist" aria-label="ניווט">
@@ -278,18 +278,18 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="js/update.js?v=35"></script>
-<script src="js/config.js?v=35"></script>
-<script src="js/dash.js?v=35"></script>
-<script src="js/tabs.js?v=35"></script>
-<script src="js/dashboard.js?v=35"></script>
-<script src="js/income.js?v=35"></script>
-<script src="js/expenses.js?v=35"></script>
-<script src="js/checks.js?v=35"></script>
-<script src="js/insurance.js?v=35"></script>
-<script src="js/ui.js?v=35"></script>
-<script src="js/subnav.js?v=35"></script>
-<script src="js/auth.js?v=35"></script>
+<script src="js/update.js?v=36"></script>
+<script src="js/config.js?v=36"></script>
+<script src="js/dash.js?v=36"></script>
+<script src="js/tabs.js?v=36"></script>
+<script src="js/dashboard.js?v=36"></script>
+<script src="js/income.js?v=36"></script>
+<script src="js/expenses.js?v=36"></script>
+<script src="js/checks.js?v=36"></script>
+<script src="js/insurance.js?v=36"></script>
+<script src="js/ui.js?v=36"></script>
+<script src="js/subnav.js?v=36"></script>
+<script src="js/auth.js?v=36"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>

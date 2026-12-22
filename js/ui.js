@@ -353,6 +353,7 @@
       return { k, rows, series, cur: series[series.length - 1], prev: series[series.length - 2], avg: series.reduce((a, b) => a + b, 0) / series.length };
     }).filter(c => c.avg >= 50 || c.cur > 0 || c.prev > 0).sort((a, b) => (b.cur - a.cur) || (b.avg - a.avg));
     const max = Math.max(1, ...cats.map(c => Math.max(c.cur, c.prev)));
+    const rest = el('div', 'sx-restlist');
     cats.forEach(c => {
       const [name, ic, col] = CAT[c.k] || [c.k, 'doc', 'doc'];
       const item = el('div', 'sx-item c-' + col + (open.has(c.k) ? ' open' : ''));
@@ -375,8 +376,12 @@
       if (!list.children.length) list.append(el('div', 'sx-empty', 'אין חיובים בקטגוריה הזו בחודשיים האחרונים.'));
       det.append(list);
       head.addEventListener('click', () => { const o = item.classList.toggle('open'); head.setAttribute('aria-expanded', String(o)); o ? open.add(c.k) : open.delete(c.k); });
-      item.append(head, det); box.append(item);
+      item.append(head, det); (c.cur > 0 ? box : rest).append(item);
     });
+    if (rest.children.length) {
+      const d = el('details', 'more-d sx-rest');
+      const sm = el('summary'); sm.append(el('span', null, 'עוד ' + rest.children.length + ' קטגוריות בלי הוצאה החודש'), el('i', 'chev')); d.append(sm, rest); box.append(d);
+    }
   });
 })();
 

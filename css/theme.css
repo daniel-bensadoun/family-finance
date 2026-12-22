@@ -1,7 +1,7 @@
 /* ===== מערכת העיצוב ===== */
 :root{
   /* סולם טקסט אחיד: כל גודל באתר מגיע מכאן */
-  --t-xs:12.5px; --t-sm:13.5px; --t-md:15px; --t-lg:17px; --t-xl:20px; --t-page:24px; --t-num:24px; --t-big:30px; --t-hero:clamp(34px,8vw,44px);
+  --t-xs:13.5px; --t-sm:14.5px; --t-md:16.5px; --t-lg:18.5px; --t-xl:22px; --t-page:28px; --t-num:26px; --t-big:32px; --t-hero:clamp(36px,8vw,48px);
   --paper:#f3f5f4; --surface:#ffffff; --ink:#0f1f1a; --muted:#56655f; --line:#dce3e0; --line-strong:#c7d1cd;
   --money:#0b6e57; --money-soft:#e3f1ec; --bad:#c2362b; --bad-soft:#fbe9e7; --warn:#a85f00; --warn-soft:#fdf0dc;
   --p1:#0b6e57; --p2:#7c6fd0;
@@ -12,7 +12,7 @@
   --color-bg:var(--paper); --color-panel:var(--surface); --color-fg:var(--ink); --color-fg-muted:var(--muted); --color-border-line:var(--line);
   --color-ok:var(--money); --color-warn:var(--warn); --color-bad:var(--bad);
   --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:20px; --cds-gap-xl:32px; --cds-pad-lg:20px; --cds-radius:10px;
-  --cds-font-size-caption:13.5px; --cds-font-size-body:15px; --cds-font-size-heading:17px; --cds-font-size-title:24px; --cds-font-weight-medium:600;
+  --cds-font-size-caption:14.5px; --cds-font-size-body:16.5px; --cds-font-size-heading:18.5px; --cds-font-size-title:28px; --cds-font-weight-medium:600;
   --cds-chart-grid:#e6ebe8; --cds-chart-axis:#7a8883; --cds-chart-muted:#c3ccc8; --cds-text-secondary:var(--muted);
   --cds-surface-popover:var(--surface); --cds-border:var(--line-strong); --cds-shadow-popover:0 8px 28px rgba(15,31,26,.14);
   color-scheme:light dark;
@@ -93,18 +93,18 @@ button{font-family:inherit}
 body.sheet-open{overflow:hidden}
 
 @media (min-width:900px){
-  .topbar{inset-inline-start:240px}
+  .topbar{inset-inline-start:270px}
   .fm .bottomnav,.fm .sheet{display:none!important}
-  .fm .sidenav{display:flex;flex-direction:column;gap:2px;position:fixed;top:0;bottom:0;inset-inline-start:0;width:240px;box-sizing:border-box;
+  .fm .sidenav{display:flex;flex-direction:column;gap:2px;position:fixed;top:0;bottom:0;inset-inline-start:0;width:270px;box-sizing:border-box;
     padding:20px 14px;background:var(--surface);border-inline-end:1px solid var(--line);z-index:25}
   .fm .sidenav .brand{font-weight:700;font-size:var(--t-lg);padding:6px 12px 18px}
   .fm .sidenav .tab{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:var(--t-md);font-weight:500;cursor:pointer;text-align:start}
   .fm .sidenav .tab:hover{background:var(--paper);color:var(--ink)}
   .fm .sidenav [aria-selected=true]{background:var(--money-soft);color:var(--money);font-weight:600}
   .fm .sidenav .tab svg{width:20px;height:20px}
-  .fm .main{margin-inline-start:240px;margin-inline-end:auto;padding:84px 40px 64px;max-width:1040px}
+  .fm .main{margin-inline-start:270px;margin-inline-end:auto;padding:84px 40px 64px;max-width:1040px}
 }
-@media (min-width:1360px){.fm .main{margin-inline-start:max(240px,calc((100vw - 1040px)/2 + 120px))}}
+@media (min-width:1360px){.fm .main{margin-inline-start:max(270px,calc((100vw - 1040px)/2 + 120px))}}
 
 /* ===== כותרת: כל החסכונות ===== */
 .fm .hero{display:block;padding:8px 0 24px;margin-bottom:8px}
@@ -152,7 +152,7 @@ body.sheet-open{overflow:hidden}
 .fm .sec h2{font-size:var(--t-xl);font-weight:600}
 .fm .legend{font-size:var(--t-sm);line-height:1.6}
 .fm .note{font-size:var(--t-sm);line-height:1.65;color:var(--muted);margin-top:12px;max-width:72ch}
-.fm .chart text{font-size:var(--t-xs)}
+.fm .chart text{font-size:13px}
 .fm .flowhead{gap:16px 28px}
 .fm .flowhead .big{font-weight:600;font-size:var(--t-num);font-family:inherit}
 .fm .flowhead .big.dim{font-weight:500}
@@ -307,8 +307,8 @@ body.sheet-open{overflow:hidden}
 
 /* ===== מסכים גדולים ===== */
 @media (min-width:900px){
-  .fm .main{max-width:none;margin-inline-start:240px;margin-inline-end:0;
-    padding:88px max(40px,calc((100vw - 240px - 1160px) / 2)) 64px}
+  .fm .main{max-width:none;margin-inline-start:270px;margin-inline-end:0;
+    padding:88px max(32px,calc((100vw - 270px - 1320px) / 2)) 64px}
   .fm .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:48px;align-items:end}
   .fm .hero>.asof,.fm .hero>.hero-label,.fm .hero>.hero-total,.fm .hero>.split,.fm .hero>.hero-src,.fm .hero>.split-legend{grid-column:1}
   .fm .hero>.hero-facts{grid-column:2;grid-row:3 / span 3;margin-top:0;border-top:0;grid-template-columns:1fr;align-self:stretch}
@@ -631,7 +631,7 @@ body,.fm{font-size:var(--t-md);line-height:1.5}
 }
 /* בדסקטופ התוכן לא נמתח על כל רוחב המסך */
 @media (min-width:900px){
-  .fm section[data-tabpanel]{max-width:1000px;margin-inline-end:auto}
+  .fm section[data-tabpanel]{max-width:none}
 }
 .fm .sx-rest>summary{padding:12px 0}
 .fm .rt-v{max-width:42%;min-width:0}
@@ -656,3 +656,12 @@ body,.fm{font-size:var(--t-md);line-height:1.5}
   .fm .od-q>*{max-width:520px}
   .fm .rt-row{grid-template-columns:minmax(0,320px) 150px 1fr}
 }
+
+/* v32: הסינון בדף החיסכון נראה כמו סינון, לא כמו עוד שורת ניווט */
+.fm #invfilter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px;border-radius:14px;background:var(--paper);border:1px solid var(--line);width:fit-content;max-width:100%}
+.fm #invfilter::before{content:"מציג נתונים של:";font-size:var(--t-sm);color:var(--muted);padding-inline:6px 4px;white-space:nowrap}
+.fm #invfilter button,.fm #invfilter .chip{border:0;background:transparent;box-shadow:none}
+.fm #invfilter [aria-pressed="true"],.fm #invfilter .on,.fm #invfilter .active{background:var(--surface);box-shadow:0 1px 3px rgba(15,31,26,.15)}
+.fm #invfilter .chip{font-size:var(--t-sm);min-height:34px;padding:5px 12px}
+@media (min-width:900px){.fm .sidenav a,.fm .sidenav button{white-space:nowrap}}
+@media (max-width:380px){.fm #c-invseries .chart text,.fm #c-invseries svg text{font-size:11.5px}}

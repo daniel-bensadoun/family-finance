@@ -62,6 +62,14 @@
       '/values:batchGet?' + qs + '&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING');
     const rows = {};
     (res.valueRanges || []).forEach((vr, i) => { rows[cfg.datasets[i]] = toRows(vr.values); });
+    // לשוניות רשות: כל אחת בבקשה משלה, כדי שלשונית שעוד לא נוצרה לא תפיל את כל הטעינה
+    await Promise.all((cfg.optionalDatasets || []).map(async n => {
+      try {
+        const r = await api('https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId + '/values:batchGet?ranges=' +
+          encodeURIComponent(n) + '&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING');
+        rows[n] = toRows(((r.valueRanges || [])[0] || {}).values);
+      } catch (e) { rows[n] = []; }
+    }));
     dash.load(rows);
   }
 

@@ -3,9 +3,20 @@
   const fm = document.querySelector('.fm');
   if (!fm) return;
   const panels = [...fm.querySelectorAll('[data-tabpanel]')];
+  // אזור החשבון (משתמש, רענון, יציאה): בתחתית התפריט הצדדי במחשב, ובתפריט "עוד" בטלפון. אין שורה עליונה.
+  (function () {
+    const a = document.getElementById('acct'), side = fm.querySelector('.sidenav'), sheet = fm.querySelector('.sheet-panel');
+    if (!a || !side || !sheet) return;
+    const mq = matchMedia('(min-width:900px)');
+    const place = () => (mq.matches ? side : sheet).append(a);
+    place(); mq.addEventListener('change', place);
+    // עיגול עם האות הראשונה של המייל; המייל המלא מופיע כשמעבירים עכבר
+    const who = document.getElementById('who');
+    if (who) { const upd = () => { const t = who.textContent.trim(); who.title = t; who.dataset.initial = (t || '?').charAt(0).toUpperCase(); };
+      upd(); new MutationObserver(upd).observe(who, { childList: true, characterData: true, subtree: true }); }
+  })();
   function offset(nav) {
-    const tb = document.querySelector('.topbar');
-    return (tb ? tb.getBoundingClientRect().height : 56) + (nav ? nav.getBoundingClientRect().height : 48) + 8;
+    return (nav ? nav.getBoundingClientRect().height : 48) + 8;
   }
   function items(sec) {
     return [...sec.querySelectorAll('[data-sub]')].filter(e => !e.hidden && e.getClientRects().length);

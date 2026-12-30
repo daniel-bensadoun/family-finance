@@ -234,7 +234,7 @@
 
 // ===== חיסכון: שינוי מהחודש הקודם לפי סוג, ולחיצה לפירוט לפי קופה =====
 (function () {
-  const TYPES = [['pension', 'פנסיה', '--savings'], ['hish', 'קרנות השתלמות', '--car'], ['gemel', 'קופות גמל', '--life']];
+  const TYPES = [['hish', 'קרנות השתלמות', '--car'], ['gemel', 'קופות גמל', '--life'], ['pension', 'פנסיה', '--savings']];
   const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
   const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '');
   const pct = (a, b) => (b ? (a / b * 100) : 0);
@@ -261,8 +261,9 @@
     const d = ser.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));
     const cur = d[d.length - 1], prev = d[d.length - 2];
     const funds = gain.status === 'ok' ? gain.data : [];
+    const sel = window.invSel ? invSel() : TYPES.map(t => t[0]);
     TYPES.forEach(([k, name, col]) => {
-      if (cur[k] == null) return;
+      if (cur[k] == null || !sel.includes(k)) return;
       const now = +cur[k], before = +prev[k], delta = now - before;
       const dep = (+cur[k + '_in'] || 0) - (+prev[k + '_in'] || 0), market = delta - dep;
       const item = el('div', 'st-item' + (open.has(k) ? ' open' : ''));
@@ -663,7 +664,7 @@
   const nf = v => Math.round(Math.abs(v)).toLocaleString('en-US');
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const MON = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-  const TYPES = [['pension', 'פנסיה', '--savings'], ['hish', 'קרנות השתלמות', '--car'], ['gemel', 'קופות גמל', '--life']];
+  const TYPES = [['hish', 'קרנות השתלמות', '--car'], ['gemel', 'קופות גמל', '--life'], ['pension', 'פנסיה', '--savings']];
   function spark(vals, col) {
     const W = 120, H = 34, ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'wt-spark'); svg.setAttribute('aria-hidden', 'true');
@@ -673,6 +674,16 @@
     const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', sx(vals.length - 1)); c.setAttribute('cy', sy(vals[vals.length - 1])); c.setAttribute('r', 3); c.setAttribute('fill', 'var(' + col + ')'); svg.append(c);
     return svg;
   }
+  dash.draw('herotwo', box => {
+    box.replaceChildren(); const s = dash.data('invseries'); if (s.status !== 'ok' || !s.data.length) return;
+    const d = s.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month))), cur = d[d.length - 1];
+    const liq = (+cur.hish || 0) + (+cur.gemel || 0), pen = +cur.pension || 0;
+    [['חיסכון נזיל', liq, 'קרנות השתלמות וקופות גמל', 'liq'], ['פנסיה', pen, 'לגיל פרישה', 'pen']].forEach(([n, v, sub, c]) => {
+      const t = el('div', 'h2-item ' + c);
+      const num = el('div', 'h2-v'); num.append(document.createTextNode(nf(v)), el('small', null, '₪'));
+      t.append(el('div', 'h2-n', n), num, el('div', 'h2-s', sub)); box.append(t);
+    });
+  });
   dash.draw('wtypes', box => {
     box.replaceChildren(); const s = dash.data('invseries'); if (s.status !== 'ok' || s.data.length < 2) return;
     const d = s.data.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));

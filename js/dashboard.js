@@ -215,19 +215,17 @@ dash.draw('overlaps',el=>{const s=dash.data('overlaps'); el.replaceChildren(); i
     vs.append(a,ar,b);
     const act=document.createElement('div');act.className='act';act.textContent='מה לעשות: '+r.action;
     body.append(h,vs,act);d.append(fmIcon(r.area,true),body);el.append(d);});});
-window.INVTYPES=[['pension','פנסיה','--savings'],['hish','קרנות השתלמות','--car'],['gemel','קופות גמל','--life']];
-window.invSel=()=>{const p=(dash.params()||{}).invtypes; const v=Array.isArray(p)?p.filter(t=>INVTYPES.some(k=>k[0]===t)):[]; return v.length?v:INVTYPES.map(k=>k[0]);};
-dash.calc('invsum',{inputs:['invgain'],title:'רווח כולל',description:'סכום הרווח המשוער בשקלים של הקופות מהסוגים שנבחרו בסינון (פנסיה, השתלמות, גמל) בשנה, 3 ו-5 שנים',
+window.INVTYPES=[['hish','קרנות השתלמות','--car'],['gemel','קופות גמל','--life'],['pension','פנסיה','--savings']];
+// שתי קבוצות: חיסכון נזיל (השתלמות + גמל) ופנסיה (לפרישה). ברירת המחדל: נזיל
+window.INVGROUPS=[['liquid','חיסכון נזיל',['hish','gemel']],['pension','פנסיה',['pension']],['all','הכול',['hish','gemel','pension']]];
+window.invSel=()=>{const p=(dash.params()||{}).invtypes; const v=Array.isArray(p)?p.filter(t=>INVTYPES.some(k=>k[0]===t)):[]; return v.length?v:['hish','gemel'];};
+dash.calc('invsum',{inputs:['invgain'],title:'רווח כולל',description:'סכום הרווח המשוער בשקלים של הקופות בקבוצה שנבחרה (חיסכון נזיל: השתלמות וגמל; פנסיה; או הכול) בשנה, 3 ו-5 שנים',
   fn:(invgain)=>{const sel=invSel(); const g=invgain.filter(r=>sel.includes(r.type));
     return [{g1:d3.sum(g,r=>+r.g1),g3:d3.sum(g,r=>+r.g3),g5:d3.sum(g,r=>+r.g5),balance:d3.sum(g,r=>+r.balance)}];}});
-dash.draw('invchips',el=>{el.replaceChildren(); const sel=invSel(), all=sel.length===INVTYPES.length;
-  const mk=(label,c,pressed,cls,on)=>{const b=document.createElement('button');b.type='button';b.className='chip'+(cls?' '+cls:'');if(c)b.style.setProperty('--c','var('+c+')');b.setAttribute('aria-pressed',String(pressed));
-    const i=document.createElement('i');b.append(i,document.createTextNode(label));b.addEventListener('click',on);el.append(b);};
-  mk('הכול',null,all,'all',()=>dash.setParams({invtypes:INVTYPES.map(k=>k[0])}));
-  INVTYPES.forEach(([k,l,c])=>mk(l,c,!all&&sel.includes(k),'',()=>{
-    let next; if(all) next=[k]; else next=sel.includes(k)?sel.filter(t=>t!==k):[...sel,k];
-    if(!next.length) next=INVTYPES.map(t=>t[0]);
-    dash.setParams({invtypes:next});}));});
+dash.draw('invchips',el=>{el.replaceChildren(); const sel=invSel().slice().sort().join();
+  INVGROUPS.forEach(([id,label,types])=>{const b=document.createElement('button');b.type='button';b.className='chip seg-'+id;
+    b.setAttribute('aria-pressed',String(types.slice().sort().join()===sel));b.textContent=label;
+    b.addEventListener('click',()=>dash.setParams({invtypes:types}));el.append(b);});});
 numFrom('invsum','k_g1','g1');numFrom('invsum','k_g3','g3');numFrom('invsum','k_g5','g5');
 dash.draw('invgain_rows',tb=>{const s=dash.data('invgain'); tb.replaceChildren();
   if(s.status!=='ok'){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=8;td.textContent=s.status==='error'?'לא ניתן לטעון':'—';return;}
